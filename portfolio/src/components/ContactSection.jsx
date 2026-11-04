@@ -136,6 +136,7 @@ export default function ContactSection() {
           </motion.button>
           <motion.a
             href={personalInfo.cvFile}
+            download="CV_adam-juliansyah.pdf"
             target="_blank"
             rel="noreferrer"
             className="px-8 py-3.5 rounded-full border border-border text-text-primary font-semibold hover:bg-primary/5 hover:border-primary/40 transition-all"

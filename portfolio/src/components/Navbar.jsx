@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { personalInfo } from "../data/profile";
 
 const navLinks = [
   { label: "About", href: "#about" },
@@ -55,7 +56,8 @@ export default function Navbar() {
             </motion.a>
           ))}
           <motion.a
-            href="/CV_adam-juliansyah.pdf"
+            href={personalInfo.resumeFile}
+            download="resume_adam-juliansyah.pdf"
             target="_blank"
             rel="noreferrer"
             className="px-4 py-2 text-sm font-semibold rounded-full border border-primary/50 text-primary-light hover:bg-primary/10 transition-all"
@@ -111,7 +113,8 @@ export default function Navbar() {
                 </a>
               ))}
               <a
-                href="/CV_adam-juliansyah.pdf"
+                href={personalInfo.resumeFile}
+                download="resume_adam-juliansyah.pdf"
                 target="_blank"
                 rel="noreferrer"
                 className="px-4 py-2 text-sm font-semibold rounded-full border border-primary/50 text-primary-light text-center hover:bg-primary/10"

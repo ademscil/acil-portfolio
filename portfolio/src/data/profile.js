@@ -9,7 +9,8 @@ export const personalInfo = {
   phone: "+62 818-0670-1775",
   linkedin: "https://www.linkedin.com/in/adam-juliansyah-43513517b/",
   github: "https://github.com/ademscil",
-  cvFile: "/CV_adam-juliansyah.pdf",
+  cvFile: "/CV_adam-juliansyah.pdf?v=20261104",
+  resumeFile: "/resume_adam-juliansyah.pdf?v=20261104",
 };
 
 export const highlights = [
