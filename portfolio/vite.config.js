@@ -1,16 +1,18 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          "vendor-three-core": ["three"],
-          "vendor-three-fiber": ["@react-three/fiber", "@react-three/drei"],
-          "vendor-motion": ["framer-motion"],
+        manualChunks(id) {
+          if (id.includes("/node_modules/three/")) return "three";
+          if (
+            id.includes("/node_modules/@babylonjs/") ||
+            id.includes("/node_modules/playcanvas/")
+          )
+            return "geometry";
         },
       },
     },

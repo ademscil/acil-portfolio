@@ -1,198 +1,177 @@
-export const personalInfo = {
-  name: "Adam Juliansyah",
-  role: "Senior Fullstack & Backend Systems Engineer",
-  location: "Pangkalpinang, Indonesia",
-  summary:
-    "Senior Fullstack & Backend Systems Engineer with 5+ years of experience architecting high-availability enterprise web platforms, secure microservices, and automation systems at PT Astra Otoparts Tbk. Specialist in Next.js 16, React 19, Node.js Express 5 / Fastify, TypeScript, SQL Server, and enterprise test automation.",
-  website: "https://adamjuliansyah.netlify.app",
-  email: "adamjuliansyahcv@gmail.com",
-  phone: "+62 818-0670-1775",
-  linkedin: "https://www.linkedin.com/in/adam-juliansyah-43513517b/",
-  github: "https://github.com/ademscil",
-  cvFile: "/CV_adam-juliansyah.pdf?v=20261104",
-  resumeFile: "/resume_adam-juliansyah.pdf?v=20261104",
-};
-
-export const highlights = [
-  "Architecting enterprise monorepos (Next.js 16, React 19, Express 5, SQL Server) with 218 API endpoints & 2,780+ tests",
-  "Dual corporate LDAP & JWT auth with httpOnly session token rotation & deny-by-default RBAC",
-  "B2B digital commerce ecosystem integration (Desktop, Mobile, Admin, SAP ERP sync & Payment Gateway)",
-  "Full-stack test automation frameworks: Appium (Mobile/Java) & Puppeteer (Web Automation)",
-  "Defense-in-depth security: AES-256-GCM envelope encryption, HMAC blind indexing, and BeyondTrust PAM",
+﻿export const projects = [
+  {
+    name: "Eventurer",
+    category: "Enterprise",
+    type: "Events & surveys",
+    summary:
+      "From form design and approvals to QR check-in, surveys and live raffles.",
+    detail:
+      "I build the forms, approval flows and attendance tools that organizers use before and during an event. Behind the interface, I develop REST endpoints, model the data in SQL Server and maintain tests for role-based access.",
+    stack: ["Next.js", "TypeScript", "Express", "SQL Server"],
+  },
+  {
+    name: "SIM-RT",
+    category: "Independent",
+    type: "Community platform",
+    summary:
+      "A shared workspace for neighborhood administrators and residents on web and Android.",
+    detail:
+      "I connected a React admin dashboard and a Capacitor mobile app to the same Fastify service. Row-level policies restrict which records each resident can see. Transaction histories make changes to financial records traceable.",
+    stack: ["React", "Fastify", "Capacitor", "PostgreSQL"],
+  },
+  {
+    name: "AOPDF",
+    category: "Enterprise",
+    type: "Document tools",
+    summary:
+      "A private PDF workspace for editing, organizing and reviewing documents.",
+    detail:
+      "The editor lets staff place text and signature markers directly on a page. A review flow routes documents to reviewers in sequence, keeping document processing inside the organization.",
+    stack: ["PDF", "TypeScript", "Document workflows"],
+  },
+  {
+    name: "Rubik 5×5",
+    category: "Independent",
+    type: "Interactive 3D",
+    summary:
+      "A 3D puzzle guide with step-by-step playback and an editable cube layout.",
+    detail:
+      "A move timeline connects notation to individual layer rotations. Learners can inspect the cube from any angle, set up a position in a flat editor and replay a sequence one turn at a time.",
+    stack: ["Three.js", "3D visualization"],
+    repo: "rubik-solver",
+  },
+  {
+    name: "Aspira SATSET",
+    category: "Enterprise",
+    type: "Loyalty program",
+    summary:
+      "Admin tools for reviewing mechanic submissions and scoring community content.",
+    detail:
+      "I develop the review interface and integrate it with ASP.NET Core services so administrators can assess submissions and manage reward workflows.",
+    stack: ["Next.js", "React", "ASP.NET Core", "SQL Server"],
+  },
+  {
+    name: "WedInvite",
+    category: "Independent",
+    type: "Invitation SaaS",
+    summary:
+      "Digital invitations, guest lists, RSVPs and gifting for multiple couples.",
+    detail:
+      "I built the guest and RSVP flows around separate wedding accounts. I also manage schema migrations with Prisma and use end-to-end tests to check the invitation experience.",
+    stack: ["Next.js", "Prisma", "PostgreSQL", "Docker"],
+  },
+  {
+    name: "Astraotoshop",
+    category: "Enterprise",
+    type: "B2B commerce",
+    summary:
+      "Application support and development across ordering, payments and ERP integration.",
+    detail:
+      "I investigated production issues across the storefront and supporting services, checked SAP data synchronization and helped validate releases for business users.",
+    stack: ["SAP ERP", "SQL Server", "IIS"],
+  },
+  {
+    name: "Photobooth",
+    category: "Independent",
+    type: "Browser application",
+    summary:
+      "An event photo studio with live filters, custom frames and timed sessions.",
+    detail:
+      "Guests choose a layout and capture photos in the browser. Organizers can position photo slots in a custom template and offer sessions through vouchers or QRIS payments.",
+    stack: ["Web camera", "Canvas", "Midtrans"],
+    repo: "photobooth",
+  },
+  {
+    name: "B2B Automation",
+    category: "Enterprise",
+    type: "Test engineering",
+    summary:
+      "Repeatable web and Android checks for product search, login and shopping carts.",
+    detail:
+      "I automated recurring browser scenarios with Puppeteer and built Android test flows with Java, TestNG and Appium to reduce manual checks before releases.",
+    stack: ["Appium", "TestNG", "Java", "Puppeteer"],
+  },
+  {
+    name: "Dishub Trayek",
+    category: "Independent",
+    type: "Android prototype",
+    summary: "A transit map with offline route search and stop information.",
+    detail:
+      "I mapped routes and stops with GeoJSON and built a native Android prototype so passengers can look up transit options with limited connectivity.",
+    stack: ["Android", "Kotlin", "GeoJSON"],
+  },
+  {
+    name: "PortalMasjid",
+    category: "Independent",
+    type: "Community finance",
+    summary: "Donation records and financial reports for mosque committees.",
+    detail:
+      "I separated public information from committee tools so administrators can record donations and prepare reports while keeping editing permissions restricted.",
+    stack: ["Next.js", "Prisma", "TypeScript", "Tailwind CSS"],
+  },
+  {
+    name: "Doorprize",
+    category: "Enterprise",
+    type: "Live events",
+    summary:
+      "An interactive prize draw for live events with multiple displays.",
+    detail:
+      "The draw combines randomized selections with animated reveals and synchronized sound for an audience watching on a separate screen.",
+    stack: ["JavaScript", "Canvas", "Node.js"],
+    repo: "doorprize-app",
+  },
+  {
+    name: "Babar Agenda",
+    category: "Independent",
+    type: "Public information",
+    summary: "An agenda site for the West Bangka district prosecutor’s office.",
+    detail:
+      "A static site makes event information and schedules available to visitors without requiring a client-side application to load.",
+    stack: ["Astro", "TypeScript", "Tailwind CSS"],
+    repo: "kejaksaan-babar-agenda",
+  },
 ];
 
-export const skills = {
-  technical: [
-    { name: "Node.js / Express 5 / Fastify", level: 92 },
-    { name: "TypeScript / JavaScript (ES6+)", level: 90 },
-    { name: "Next.js 16 / React 19", level: 88 },
-    { name: "SQL Server (T-SQL, Migrations)", level: 88 },
-    { name: "REST API Design / JWT Token Rotation", level: 94 },
-    { name: "Appium / Mobile QA Automation", level: 82 },
-    { name: "Puppeteer / Web Automation", level: 88 },
-    { name: "Android / Kotlin", level: 75 },
-    { name: "PostgreSQL / Prisma ORM", level: 82 },
-    { name: "ASP.NET Core / C#", level: 78 },
-    { name: "IIS (ARR Reverse Proxy) & Windows Server", level: 85 },
-    { name: "Git & Monorepo Architecture", level: 90 },
+export const roles = [
+  [
+    "Jan 2026 — Present",
+    "Software Developer",
+    "PT Astra Otoparts Tbk",
+    "I develop Eventurer and Aspira SATSET, design APIs and automate web and Android testing.",
   ],
-  soft: [
-    "Enterprise Systems Architecture",
-    "Cross-functional Team Leadership",
-    "Root Cause Analysis & Incident Resolution",
-    "Technical Documentation & Architecture Guidelines",
-    "Independent Remote & Hybrid Execution",
+  [
+    "Jan 2023 — Jan 2026",
+    "IT Digital · Application Support",
+    "PT Astra Otoparts Tbk",
+    "Maintained B2B and B2C applications, investigated incidents and supported SAP integrations, payments and release validation.",
   ],
-};
-
-export const experience = [
-  {
-    title: "Software & Automation Developer",
-    company: "PT Astra Otoparts Tbk",
-    period: "2021 — Present",
-    bullets: [
-      "Architected CSI Eventurer (Enterprise Survey & Event Platform) monorepo: Next.js 16, React 19, TypeScript, Express 5, and SQL Server with 218 REST endpoints and 99 idempotent migrations.",
-      "Engineered a rigorous automated testing suite consisting of 2,780+ automated unit and integration tests across 237 test suites with 0 regression escapes.",
-      "Implemented dual corporate LDAP Active Directory and salted bcrypt authentication with httpOnly rotating JWT cookies and deny-by-default RBAC across 5 enterprise roles.",
-      "Engineered dynamic Form Builder, multi-tier approval workflow, real-time Doorprize system (Roulette/Slot animations with audio sync), and privacy-first zero-PII QR attendance tokens.",
-      "Developed Aspira SATSET Admin Portal (mechanic loyalty ecosystem) utilizing Next.js 16, ASP.NET Core REST APIs, RSA client payload encryption, and video content scoring workflows.",
-      "Maintained 5 Astraotoshop B2B portals (Desktop, Mobile, Admin, SAP ERP sync API, Payment Gateway); authored the 'Zero-Mistake' Staging Migration Architecture preventing production data contamination.",
-      "Built automated mobile testing framework with Appium, Java, Maven, and TestNG, alongside Puppeteer headless automation scripts reducing manual operational QA workload by >70%.",
-    ],
-  },
-  {
-    title: "IT Support (2nd-Level) & Systems Administrator",
-    company: "PT Astra Otoparts Tbk",
-    period: "2020 — 2021",
-    bullets: [
-      "Provided 2nd-level technical support for internal business units; resolved hardware, OS (Windows/Linux), network connectivity, and ERP application incidents adhering to strict Ivanti ITSM SLAs.",
-      "Enforced BeyondTrust PAM superuser approval workflows, performed remote asset audits, and authored operational Standard Operating Procedures (WI).",
-      "Monitored server clusters and production service health utilizing Dynatrace APM and OS log analysis to preempt system downtime.",
-    ],
-  },
-  {
-    title: "DevOps Intern",
-    company: "Pasaryoo App (Pangkalpinang)",
-    period: "2019 — 2020",
-    bullets: [
-      "Monitored SaaS backend services and microservice uptimes to guarantee production stability.",
-      "Investigated production incidents through server log analysis and escalated actionable findings to senior engineering teams.",
-      "Assisted engineering teams with CI/CD staging environments and deployment runbook documentation.",
-    ],
-  },
+  [
+    "Jun 2020 — Jan 2023",
+    "Information Technology Staff",
+    "CV Arycons",
+    "Managed networks, backups, user accounts and CAD/GIS tools for construction and agricultural survey teams.",
+  ],
+  [
+    "2019 — 2020",
+    "DevOps Intern",
+    "Pasaryoo App",
+    "Monitored backend services, analyzed logs and documented staging deployments in Pangkalpinang.",
+  ],
 ];
 
-export const education = [
-  {
-    program: "Bachelor of Informatics (S1 Informatika)",
-    institution: "Telkom University",
-    period: "2014 — 2020",
-    details:
-      "Final Project: Data Collection System for Rainfall, Humidity, and Temperature as a Basis for Revalidating the Weather Research and Forecasting (WRF) Simulation Device.",
-    subjects: ["Software Engineering", "Web Programming", "Distributed Systems", "IoT & Sensor Integration"],
-  },
+export const skills = [
+  ["Web & mobile", "TypeScript, JavaScript, React, Next.js, Kotlin, Java"],
+  ["Backend", "Node.js, Express, Fastify, C#, ASP.NET Core, PHP"],
+  ["Data & access", "SQL Server, PostgreSQL, Prisma, LDAP, RBAC"],
+  [
+    "Tests & operations",
+    "Appium, Puppeteer, Playwright, Vitest, Docker, IIS, UiPath",
+  ],
 ];
-
-export const projects = [
-  {
-    name: "CSI Eventurer (Enterprise Survey & Event Governance)",
-    description:
-      "Mission-critical enterprise platform for PT Astra Otoparts Tbk. Monorepo architecture with 218 REST endpoints, 99 SQL Server migrations, 2,780+ automated tests, LDAP auth, rotating JWT cookies, dynamic form builder, multi-tier approval workflow, and automated analytics reports.",
-    stack: ["Next.js 16", "React 19", "TypeScript", "Node.js", "Express 5", "SQL Server", "IIS ARR", "LDAP"],
-    highlights: ["Enterprise Monorepo", "218 REST Endpoints", "2,780+ Tests", "Multi-Tier Approval"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "Aspira SATSET Admin Portal",
-    description:
-      "Centralized administrative portal for Astra OtoReward mechanic community. Features client-side RSA encrypted login, ASP.NET Core REST API reverse proxying, SQL Server connection pool fallback, mechanic content scoring, and reward merchandise logistics tracking.",
-    stack: ["Next.js 16", "React 19", "TypeScript", "ASP.NET Core", "SQL Server", "Tailwind CSS v4"],
-    highlights: ["Enterprise Admin", "RSA Encryption", "Content Scoring", "Rewards Logistics"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "Astraotoshop B2B Commercial Ecosystem & POC Migration",
-    description:
-      "Engineered and maintained 5 interconnected wholesale portals: Desktop, Mobile Web, Admin Panel, SAP ERP Sync API, and Payment Gateway. Authored the Zero-Mistake POC Migration Architecture and automated verification pre-scanners.",
-    stack: ["Node.js", "JavaScript", "SQL Server", "SAP API", "IIS", "Windows Task Scheduler"],
-    highlights: ["B2B E-Commerce", "SAP ERP Sync", "Zero-Mistake Migration", "High Throughput"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "B2B Mobile & Web Test Automation Suites",
-    description:
-      "Comprehensive end-to-end test automation frameworks. Built mobile app testing with Appium, Java, Maven, and TestNG, and automated browser operations using Puppeteer and Node.js.",
-    stack: ["Appium", "Java", "TestNG", "Maven", "Puppeteer", "Node.js"],
-    highlights: ["Mobile Automation", "Regression Testing", "Headless QA", "Quality Gates"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "SIM-RT Enterprise Monorepo v3.0",
-    description:
-      "Clean architecture monorepo for neighborhood community governance. Fastify 5 REST & SSE backend, React 19 admin panel, CapacitorJS Android super-app, PostgreSQL RLS, AES-256-GCM envelope encryption, blind indexing, and anti-tamper ledger hash chaining.",
-    stack: ["Fastify 5", "React 19", "CapacitorJS", "PostgreSQL RLS", "AES-256-GCM", "Turborepo"],
-    highlights: ["Clean Monorepo", "Cryptographic Vault", "PostgreSQL RLS", "Offline-Ready"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "Dishub Trayek GIS Transit App",
-    description:
-      "Native Android GIS public transit route tracking application for Department of Transportation (Dishub). Features GeoJSON spatial mapping, route visualization, transit stop heuristic mapping, and offline-capable search.",
-    stack: ["Android", "Kotlin", "GeoJSON", "GIS Mapping", "Spatial Heuristics"],
-    highlights: ["Android Native", "GIS GeoJSON", "Heuristic Search", "Government"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "SaaS Wedding Multi-Tenant Platform",
-    description:
-      "Production-grade multi-tenant digital invitation SaaS platform. Features dynamic guest management, RSVP workflows, digital gifting, Prisma ORM schema migrations, Playwright E2E tests, and Docker orchestration.",
-    stack: ["Next.js", "Prisma ORM", "PostgreSQL", "Docker", "Playwright", "Vitest"],
-    highlights: ["Multi-Tenant SaaS", "Prisma ORM", "Playwright E2E", "Docker"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "PortalMasjid Governance Platform",
-    description:
-      "Community mosque administration and financial transparency platform. Features real-time donation tracking, financial report generation, prayer scheduling, and committee access management.",
-    stack: ["Next.js", "TypeScript", "Prisma ORM", "Tailwind CSS"],
-    highlights: ["Financial Transparency", "Fullstack", "Prisma", "Community"],
-    github: null,
-    isEnterprise: true,
-  },
-  {
-    name: "Event Doorprize Interactive Draw System",
-    description:
-      "Real-time interactive lucky draw platform for Astra corporate events. Features fair randomization logic, multi-display support, high-framerate visual animations (Roulette, Swiper, Slot), and synchronized audio effects.",
-    stack: ["JavaScript", "Node.js", "Canvas", "Audio API", "Real-Time"],
-    highlights: ["Fair Randomization", "Event Tool", "High Engagement", "Interactive UI"],
-    github: "https://github.com/ademscil/doorprize-app",
-    isEnterprise: false,
-  },
-  {
-    name: "Kejaksaan Babar Agenda",
-    description:
-      "Official agenda and schedule management system for Kejaksaan Negeri Bangka Barat, built with Astro framework for static-first high performance and zero JavaScript runtime overhead.",
-    stack: ["Astro", "TypeScript", "Tailwind CSS", "Static Site"],
-    highlights: ["Government", "Ultra Fast", "Astro", "SEO Optimized"],
-    github: "https://github.com/ademscil/kejaksaan-babar-agenda",
-    isEnterprise: false,
-  },
-];
-
-export const certifications = [
-  {
-    name: "Fullstack Node.js Bootcamp",
-    issuer: "Certificate Code ID",
-  },
-  {
-    name: "BeyondTrust Privileged Access Management (PAM) Operational Compliance",
-    issuer: "PT Astra Otoparts Tbk",
-  },
+export const certificates = [
+  "Spec-Driven Development dengan Kiro",
+  "Belajar Dasar Cloud dan Gen AI di AWS",
+  "Belajar Machine Learning untuk Pemula",
+  "Memulai Pemrograman dengan Python",
+  "Fullstack Node Js Bootcamp",
 ];
