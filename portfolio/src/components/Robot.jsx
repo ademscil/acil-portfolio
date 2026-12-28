@@ -1,136 +1,234 @@
-import { useRef, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Rotate3D } from "lucide-react";
+﻿import { useRef, useEffect, useState } from "react";
+import { Pause, Play, Orbit, Hand, Rotate3D } from "lucide-react";
 import gsap from "gsap";
 
-const names = ["Coding", "Hello!", "Focus"];
-
 export default function Robot() {
-  const [pose, setPose] = useState(0);
   const [ready, setReady] = useState(false);
-  const canvas = useRef(null);
-  const renderer = useRef(null);
-  useEffect(
-    () => () => {
-      renderer.current?.dispose();
-      renderer.current = null;
-    },
-    [],
+  const [paused, setPaused] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: no-preference)").matches,
   );
+  const canvas = useRef(null);
+  const controls = useRef(null);
+
   useEffect(() => {
-    let active = true,
+    let alive = true,
       cleanup;
     const el = canvas.current;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = (e) => setPaused(e.matches);
+    preference.addEventListener?.("change", sync);
     import("../scene")
       .then(({ createScene }) => {
-        if (!active) return;
-        const scene = (renderer.current ??= createScene(el));
+        if (!alive) return;
+        const scene = createScene(el);
         if (!scene) return;
-        scene.pose(pose);
-        const angles = { x: [8, 4, 14][pose], y: [-29, -16, 24][pose] };
-        const paint = () => scene.draw(angles.x, angles.y);
-        const resize = new ResizeObserver(() => scene.resize());
-        resize.observe(el);
-        scene.resize();
-        paint();
-        setReady(true);
-        const intro = gsap.matchMedia();
-        intro.add("(prefers-reduced-motion: no-preference)", () => {
-          gsap.from(angles, {
-            y: angles.y - 44,
-            x: angles.x + 25,
-            duration: 1.35,
-            ease: "power3.out",
-            onUpdate: paint,
-          });
-        });
-        function move(dx, dy) {
-          gsap.killTweensOf(angles);
-          angles.y += dx;
-          angles.x += dy;
+        let t = 0,
+          last = 0,
+          frame,
+          visible = true,
+          stopped = true,
+          mode = 0,
+          drag,
+          rotation;
+        const aim = { x: 0, y: 0 };
+        const gaze = { x: 0, y: 0 };
+        const view = { x: 6, y: -26 };
+        function paint() {
+          scene.draw(
+            view.x,
+            view.y + gaze.x * 9 + Math.sin(t * 0.95) * 5,
+            t,
+            gaze.x,
+            gaze.y,
+          );
+        }
+        function tick(now) {
+          if (now - last > 32) {
+            t += Math.min((now - last) / 1000, 0.05);
+            last = now;
+            gaze.x += (aim.x - gaze.x) * 0.11;
+            gaze.y += (aim.y - gaze.y) * 0.11;
+            paint();
+          }
+          frame = requestAnimationFrame(tick);
+        }
+        function schedule() {
+          cancelAnimationFrame(frame);
+          if (!stopped && visible && !document.hidden)
+            frame = requestAnimationFrame(tick);
+        }
+        function watch(e) {
+          if (stopped || !visible || drag || e.pointerType === "touch") return;
+          const box = el.getBoundingClientRect();
+          aim.x = gsap.utils.clamp(
+            -1,
+            1,
+            ((e.clientX - box.left) / box.width) * 2 - 1,
+          );
+          aim.y = gsap.utils.clamp(
+            -1,
+            1,
+            ((e.clientY - box.top) / box.height) * 2 - 1,
+          );
+        }
+        function move(x, y) {
+          rotation?.kill();
+          view.x = gsap.utils.clamp(-55, 55, view.x + y);
+          view.y += x;
           paint();
         }
-        let last;
         el.onpointerdown = (e) => {
           el.setPointerCapture(e.pointerId);
-          last = e;
+          drag = e;
+        };
+        el.onlostpointercapture = () => {
+          drag = null;
         };
         el.onpointermove = (e) => {
-          if (!last || !el.hasPointerCapture(e.pointerId)) return;
+          if (!drag || drag.pointerId !== e.pointerId) return;
           move(
-            (e.clientX - last.clientX) * 0.48,
-            (e.clientY - last.clientY) * 0.48,
+            (e.clientX - drag.clientX) * 0.55,
+            (e.clientY - drag.clientY) * 0.42,
           );
-          last = e;
+          drag = e;
         };
         el.onkeydown = (e) => {
-          const delta = {
-            ArrowRight: [12, 0],
-            ArrowLeft: [-12, 0],
-            ArrowUp: [0, -12],
-            ArrowDown: [0, 12],
+          const step = {
+            ArrowRight: [14, 0],
+            ArrowLeft: [-14, 0],
+            ArrowUp: [0, -10],
+            ArrowDown: [0, 10],
           }[e.key];
-          if (delta) {
+          if (step) {
             e.preventDefault();
-            move(...delta);
+            move(...step);
           }
         };
+        const resize = new ResizeObserver(() => {
+          scene.resize();
+          paint();
+        });
+        const observer = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          schedule();
+        });
+        scene.pose(0);
+        scene.resize();
+        paint();
+        resize.observe(el);
+        observer.observe(el);
+        window.addEventListener("pointermove", watch);
+        document.addEventListener("visibilitychange", schedule);
+        controls.current = {
+          pause(value) {
+            stopped = value;
+            if (value) rotation?.kill();
+            schedule();
+          },
+          spin() {
+            if (stopped) {
+              move(90, 0);
+              return;
+            }
+            rotation?.kill();
+            rotation = gsap.to(view, {
+              y: "+=360",
+              x: 6,
+              ease: "power3.inOut",
+              duration: 1.25,
+            });
+          },
+          pose() {
+            mode = (mode + 1) % 3;
+            scene.pose(mode);
+            rotation?.kill();
+            const target = { x: [6, 1, 13][mode], y: [-26, -14, 25][mode] };
+            view.y = (((view.y % 360) + 540) % 360) - 180;
+            if (stopped) Object.assign(view, target);
+            else
+              rotation = gsap.to(view, {
+                ...target,
+                duration: 0.72,
+                ease: "back.out(1.6)",
+              });
+            paint();
+          },
+        };
+        setReady(true);
         cleanup = () => {
-          intro.revert();
+          controls.current = null;
+          cancelAnimationFrame(frame);
+          rotation?.kill();
           resize.disconnect();
-          el.onpointerdown = el.onpointermove = el.onkeydown = null;
+          observer.disconnect();
+          window.removeEventListener("pointermove", watch);
+          document.removeEventListener("visibilitychange", schedule);
+          el.onpointerdown =
+            el.onlostpointercapture =
+            el.onpointermove =
+            el.onkeydown =
+              null;
+          scene.dispose();
         };
       })
-      .catch(() => setReady(false));
+      .catch(() => {
+        if (alive) setReady(false);
+      });
     return () => {
-      active = false;
+      alive = false;
       cleanup?.();
+      preference.removeEventListener?.("change", sync);
     };
-  }, [pose]);
+  }, []);
+  useEffect(() => {
+    controls.current?.pause(paused);
+  }, [paused, ready]);
   return (
-    <figure>
+    <figure className={paused ? "paused" : ""}>
       <div className="stage">
-        <i />
-        <i />
-        <i />
-        <i />
         {!ready && (
           <img
             className="poster"
             src="/robot.webp"
-            alt="Developer robot with headphones and laptop"
+            alt="Developer robot floating in space"
           />
         )}
         <canvas
           ref={canvas}
+          aria-hidden={!ready}
           tabIndex={ready ? 0 : -1}
-          aria-label={names[pose] + ". Drag or use arrow keys to rotate."}
+          aria-label="Developer robot. Drag or use arrow keys to rotate."
         />
       </div>
       <figcaption>
-        <span aria-live="polite">
-          Pose 0{pose + 1} <b>/</b> {names[pose]}
-        </span>
         {ready && (
           <>
             <span className="hint">
-              <Rotate3D size={16} /> Drag to rotate
+              <Rotate3D size={17} /> Drag to rotate
             </span>
-            <div>
-              <button
-                aria-label="Previous pose"
-                onClick={() => setPose((pose + 2) % 3)}
-              >
-                <ArrowLeft />
-              </button>
-              <button
-                aria-label="Next pose"
-                onClick={() => setPose((pose + 1) % 3)}
-              >
-                <ArrowRight />
-              </button>
-            </div>
+            <button
+              aria-label="Change pose"
+              title="Change pose"
+              onClick={() => controls.current.pose()}
+            >
+              <Hand />
+            </button>
+            <button
+              aria-label="Rotate robot"
+              title="Rotate robot"
+              onClick={() => controls.current.spin()}
+            >
+              <Orbit />
+            </button>
           </>
         )}
+        <button
+          aria-label={paused ? "Play motion" : "Pause motion"}
+          title={paused ? "Play motion" : "Pause motion"}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <Play /> : <Pause />}
+        </button>
       </figcaption>
     </figure>
   );
