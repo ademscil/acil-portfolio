@@ -798,166 +798,6 @@ figcaption button {
 .services button:hover {
   border-color: #ad90ff;
 }
-.art {
-  width: 100%;
-  aspect-ratio: 1.83;
-  position: relative;
-  overflow: hidden;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  container-type: inline-size;
-  background: radial-gradient(ellipse at 80% 20%, #ac9cff, #5245a5);
-  perspective: 900px;
-  --tone: #7552f6;
-}
-.art.mobile {
-  background: linear-gradient(35deg, #195351, #83d6bf);
-  --tone: #188f77;
-}
-.art.document {
-  background: linear-gradient(140deg, #d498a0, #833953);
-  --tone: #be486c;
-}
-.art.alternate {
-  background: linear-gradient(45deg, #274c92, #86bef8);
-  --tone: #4873d6;
-}
-.cube img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-}
-.screen,
-.ticket {
-  color: #27233c;
-  background: #fafaff;
-  box-shadow: 0 2cqw 6cqw #13102a4a;
-  border: 1px solid white;
-}
-.screen {
-  width: 74%;
-  border-radius: 2cqw;
-  overflow: hidden;
-  transform: rotateX(9deg) rotateY(-14deg) rotateZ(-5deg) translateY(6%);
-  font-size: 2.6cqw;
-}
-.chrome,
-.metric,
-.ticket {
-  display: flex;
-  align-items: center;
-  gap: 1cqw;
-}
-.chrome {
-  padding: 2cqw;
-  border-bottom: 1px solid #ddd;
-}
-.chrome i {
-  height: 1cqw;
-  width: 1cqw;
-  background: #cecedf;
-  border-radius: 100%;
-}
-.chrome strong {
-  margin: auto;
-  font-size: 1.9cqw;
-  padding-right: 5cqw;
-}
-.screenbody {
-  display: flex;
-  min-height: 37cqw;
-}
-.side {
-  width: 21%;
-  background: #f0eef8;
-  padding: 3cqw 2cqw;
-  color: var(--tone);
-}
-.side i,
-.sheet i {
-  display: block;
-  margin: 2.6cqw 0;
-  height: 1cqw;
-  border-radius: 2cqw;
-  background: #d5d5e6;
-}
-.panel {
-  flex: auto;
-  padding: 3cqw;
-}
-.metric {
-  background: var(--tone);
-  padding: 2.6cqw 2cqw;
-  border-radius: 1.4cqw;
-  justify-content: space-between;
-  font-size: 2cqw;
-  margin-top: 2cqw;
-  color: white;
-}
-.art svg {
-  width: 3.2cqw;
-  height: 3.2cqw;
-}
-.bars {
-  height: 13cqw;
-  display: flex;
-  align-items: end;
-  gap: 1.2cqw;
-  margin-top: 2cqw;
-}
-.bars i {
-  flex: 1;
-  background: linear-gradient(var(--tone), #dedcfa);
-  border-radius: 0.6cqw 0.6cqw 0 0;
-}
-.ticket {
-  position: absolute;
-  right: 5%;
-  bottom: 18%;
-  border-radius: 1.6cqw;
-  transform: rotate(6deg);
-  padding: 2cqw 3cqw;
-  font-size: 2.5cqw;
-  font-weight: 800;
-}
-.ticket svg {
-  background: var(--tone);
-  color: white;
-  border-radius: 50%;
-  padding: 0.5cqw;
-  width: 4cqw;
-  height: 4cqw;
-}
-.mobile .screen {
-  width: 36%;
-  border: 1.1cqw solid #101326;
-  border-radius: 4cqw;
-  transform: translateY(12%) rotate(-10deg);
-  height: 60cqw;
-}
-.mobile .side,
-.mobile .chrome i {
-  display: none;
-}
-.mobile .chrome strong {
-  padding: 0;
-}
-.mobile .ticket {
-  right: 16%;
-  bottom: 30%;
-}
-.sheet {
-  padding: 3cqw;
-  border: 1px solid #dad8e9;
-  margin-top: 2cqw;
-  font-size: 1.9cqw;
-}
-.sheet span {
-  color: var(--tone);
-  font-style: italic;
-}
 footer {
   background:
     linear-gradient(0deg, #0a0614bb, #070712),
@@ -1000,24 +840,12 @@ textarea::placeholder {
     animation: meteor 1.75s ease-in 1;
   }
   .glyph,
-  .screen,
-  .ticket,
-  .cube img,
   .services button {
     transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.15, 1);
   }
   .services button:hover .glyph {
     transform: perspective(220px) rotateY(-22deg) rotateX(-8deg) rotateZ(10deg)
       translateY(-5px);
-  }
-  .project:hover .screen {
-    transform: translateY(2%) rotateY(5deg) rotateX(0) scale(1.04);
-  }
-  .project:hover .ticket {
-    transform: translateY(-14%) rotate(-4deg);
-  }
-  .project:hover .cube img {
-    transform: scale(1.07);
   }
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes enter {
@@ -1027,23 +855,11 @@ textarea::placeholder {
       }
     }
     .services button,
-    .project,
     article,
     #about > div {
       animation: enter auto linear backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 45%;
-    }
-    @keyframes lift {
-      to {
-        translate: 0 -19%;
-        rotate: 10deg;
-      }
-    }
-    #home:not(:has(.paused)) .stage {
-      animation: lift auto linear forwards;
-      animation-timeline: view();
-      animation-range: exit;
     }
   }
 }
@@ -1194,27 +1010,10 @@ textarea::placeholder {
   }
 }
 
-.art:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at var(--glint, 50% 50%),
-    #fff5,
-    transparent 55%
-  );
-  mix-blend-mode: screen;
-}
 .poster {
   cursor: default;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .project:hover .art:after {
-    opacity: 0.68;
-    transition: opacity 0.35s;
-  }
   @keyframes drift {
     0%,
     100% {

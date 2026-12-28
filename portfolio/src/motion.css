@@ -146,17 +146,6 @@ sup {
   font-size: 10px;
   color: #d5c7ff;
 }
-.projectTitle svg {
-  background: #17162b;
-  border: 1px solid var(--line);
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  padding: 10px;
-}
-.project:hover .projectTitle svg {
-  background: #693fee;
-}
 article {
   position: relative;
 }
@@ -325,10 +314,6 @@ dialog .close {
   width: min(92%, 650px);
   position: fixed;
 }
-.case .art {
-  border-radius: 0;
-  aspect-ratio: 2.45;
-}
 .case-copy {
   padding: 30px;
 }
@@ -340,10 +325,6 @@ dialog .close {
   font-size: 14px;
   margin-right: 9px;
   min-height: 48px;
-}
-.case .cube img {
-  object-fit: contain;
-  background: #111925;
 }
 .topic {
   display: inline-flex;
@@ -566,26 +547,6 @@ label small {
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
-    @keyframes fly-left {
-      to {
-        translate: -12vw 0;
-        opacity: 0.15;
-      }
-    }
-    @keyframes fly-right {
-      to {
-        translate: 12vw 0;
-        opacity: 0.15;
-      }
-    }
-    #home:not(:has(.paused)) .headline span {
-      animation: fly-left auto linear forwards;
-      animation-timeline: view();
-      animation-range: exit;
-    }
-    #home:not(:has(.paused)) .headline span:last-child {
-      animation-name: fly-right;
-    }
   }
 }
 @media (max-width: 1110px) {
@@ -709,17 +670,6 @@ label small {
 
 .notice.download {
   margin: 16px 0 0;
-}
-.sample-label {
-  position: absolute;
-  left: 16px;
-  top: 16px;
-  border-radius: 24px;
-  padding: 6px 12px;
-  background: #0c081fbb;
-  color: white;
-  font-size: 11px;
-  font-weight: 650;
 }
 .sky:after {
   content: "";

@@ -1,4 +1,4 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
@@ -10,8 +10,9 @@ test("production portfolio with WebGL disabled", async () => {
     pretendToBeVisual: true,
   });
   const { document } = window;
-  window.matchMedia = () => ({
-    matches: false,
+  const motion = process.env.TEST_MOTION === "1";
+  window.matchMedia = (query) => ({
+    matches: query.includes(motion ? "no-preference" : ": reduce)"),
     addListener() {},
     addEventListener() {},
   });
@@ -26,6 +27,12 @@ test("production portfolio with WebGL disabled", async () => {
   Object.assign(globalThis, {
     window,
     FormData: window.FormData,
+    NodeList: window.NodeList,
+    HTMLCollection: window.HTMLCollection,
+    Element: window.Element,
+    SVGElement: window.SVGElement,
+    HTMLElement: window.HTMLElement,
+    getComputedStyle: window.getComputedStyle.bind(window),
     document,
     location: window.location,
     // Resolve Vite module preloads against the production build.
@@ -50,9 +57,20 @@ test("production portfolio with WebGL disabled", async () => {
     await wait();
     assert.ok(find("img.poster"));
     await click("figure button");
-    assert.ok(find("figure:not(.paused)"));
+    assert.equal(!!find("figure.paused"), motion);
     await click("figure button");
-    assert.ok(find("figure.paused"));
+    assert.equal(!!find("figure.paused"), !motion);
+    window.scrollY = 330;
+    window.dispatchEvent(new window.Event("scroll"));
+    await wait();
+    assert.equal(
+      Number(find(".headline b").style.getPropertyValue("--fade")) < 1,
+      motion,
+    );
+    window.scrollY = 0;
+    window.dispatchEvent(new window.Event("scroll"));
+    await wait();
+    assert.equal(find(".headline b").style.getPropertyValue("--fade"), "1");
     await click(".actions button");
     assert.ok(find("dialog[open] form"));
     await click("dialog[open] .close");
@@ -60,6 +78,7 @@ test("production portfolio with WebGL disabled", async () => {
     assert.ok(find("nav.open"));
     await click('nav a[href="#projects"]');
     assert.equal(find("nav.open"), null);
+    assert.equal(all("#projects img,#projects .art").length, 0);
     await click(".more");
     assert.equal(all(".project").length, 13);
     await click(".filters button:last-child");
@@ -124,4 +143,22 @@ test("production portfolio with WebGL disabled", async () => {
   } finally {
     window.close();
   }
+});
+
+test("scroll animation is reversible even after a direct jump", async () => {
+  const { heroSequence } = await import("./src/sequence.js");
+  const { timeline, scene, letters } = heroSequence();
+  timeline.seek(400);
+  const mid = scene.orbit;
+  assert.ok(mid > 0 && mid < 1);
+  assert.ok(letters[4].split > letters[0].split);
+  timeline.seek(timeline.duration);
+  assert.equal(scene.orbit, 1);
+  assert.equal(scene.wave, 1);
+  timeline.seek(400);
+  assert.equal(scene.orbit, mid);
+  timeline.seek(0);
+  assert.ok(letters.every((letter) => letter.split === 0));
+  assert.equal(scene.zoom, 0);
+  timeline.revert();
 });

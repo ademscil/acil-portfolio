@@ -2,7 +2,7 @@
 import { Pause, Play, Orbit, Hand, Rotate3D } from "lucide-react";
 import gsap from "gsap";
 
-export default function Robot() {
+export default function Robot({ clock }) {
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: no-preference)").matches,
@@ -35,8 +35,11 @@ export default function Robot() {
         const view = { x: 6, y: -26 };
         function paint() {
           scene.draw(
-            view.x,
-            view.y + gaze.x * 9 + Math.sin(t * 0.95) * 5,
+            view.x + (stopped ? 0 : Math.sin(clock.current * Math.PI) * 17),
+            view.y +
+              (stopped ? 0 : clock.current * 360) +
+              gaze.x * 9 +
+              Math.sin(t * 0.95) * 5,
             t,
             gaze.x,
             gaze.y,
@@ -179,7 +182,7 @@ export default function Robot() {
       cleanup?.();
       preference.removeEventListener?.("change", sync);
     };
-  }, []);
+  }, [clock]);
   useEffect(() => {
     controls.current?.pause(paused);
   }, [paused, ready]);

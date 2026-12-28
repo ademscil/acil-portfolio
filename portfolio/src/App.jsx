@@ -17,8 +17,10 @@ import {
 } from "lucide-react";
 import { projects, roles, skills, certificates } from "./data/profile";
 import Services from "./components/Services";
-import Preview from "./components/Preview";
+import { animate, stagger } from "animejs";
 import "./motion.css";
+import ScrollOrbit from "./components/ScrollOrbit";
+import "./showcase.css";
 import Robot from "./components/Robot";
 import ContactModal from "./components/ContactModal";
 
@@ -62,14 +64,14 @@ function Header({ contact }) {
     >
       <div className="progress" aria-hidden="true" />
       <div className="wrap bar">
-        <a className="brand" href="#home" onClick={() => setOpen(false)}>
+        <a className="brand" href="#top" onClick={() => setOpen(false)}>
           <img src="/favicon.svg" alt="" /> Adam Juliansyah
         </a>
         <nav id="navigation" ref={navigation} className={open ? "open" : ""}>
           {links.map((label) => (
             <a
               key={label}
-              href={"#" + label.toLowerCase()}
+              href={label === "Home" ? "#top" : "#" + label.toLowerCase()}
               onClick={() => setOpen(false)}
               aria-current={active === label ? "location" : undefined}
             >
@@ -101,69 +103,59 @@ function Header({ contact }) {
   );
 }
 
-function tiltPreview(event) {
-  if (
-    event.pointerType !== "mouse" ||
-    !matchMedia("(prefers-reduced-motion: no-preference)").matches
-  )
-    return;
-  const card = event.currentTarget;
-  const rect = card.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width,
-    y = (event.clientY - rect.top) / rect.height;
-  const art = card.querySelector(".art");
-  art.style.setProperty("--glint", x * 100 + "% " + y * 100 + "%");
-  gsap.to(art, {
-    rotationY: (x - 0.5) * 19,
-    rotationX: (0.5 - y) * 16,
-    transformPerspective: 900,
-    duration: 0.35,
-    overwrite: true,
-  });
-}
-function resetPreview(event) {
-  const art = event.currentTarget.querySelector(".art");
-  gsap.to(art, {
-    rotationX: 0,
-    rotationY: 0,
-    duration: 0.5,
-    overwrite: true,
-    clearProps: "transform",
-  });
-}
-
 function Work({ talk }) {
   const [filter, setFilter] = useState("All");
   const [expanded, setExpanded] = useState(false);
   const [project, select] = useState(projects[0]);
   const dialog = useRef(null);
   const gallery = useRef(null);
-  useGSAP(
-    () => {
-      if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches)
-        return;
-      gsap.from(
-        gallery.current.querySelectorAll(".projectTitle,.project .art"),
-        {
-          y: 22,
-          opacity: 0,
-          stagger: 0.025,
-          duration: 0.42,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-        },
+  const [current, setCurrent] = useState(0);
+  useEffect(() => {
+    const wrapper = gallery.current;
+    const rows = [...wrapper.querySelectorAll(".project")];
+    let frame;
+    function update() {
+      const guide = window.innerHeight * 0.44;
+      const index = rows.findLastIndex(
+        (row) => row.getBoundingClientRect().top <= guide,
       );
-    },
-    { dependencies: [filter, expanded], revertOnUpdate: true },
-  );
+      setCurrent(Math.max(0, index));
+    }
+    function schedule() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const animation = window.matchMedia(
+      "(prefers-reduced-motion: no-preference)",
+    ).matches
+      ? animate(expanded ? rows.slice(4) : rows, {
+          opacity: [0, 1],
+          x: [20, 0],
+          delay: stagger(55),
+          duration: 430,
+          ease: "outCubic",
+        })
+      : null;
+    return () => {
+      animation?.revert();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [expanded, filter]);
   const items = projects.filter(
     (p) => filter === "All" || p.category === filter,
   );
+  const visible = expanded ? items : items.slice(0, 4);
   return (
     <section id="projects">
       <div className="heading">
         <h2>
-          Selected work<span>.</span>
+          Selected <br />
+          work<span>.</span>
         </h2>
         <div className="filters">
           {["All", "Enterprise", "Independent"].map((f) => (
@@ -171,6 +163,13 @@ function Work({ talk }) {
               key={f}
               aria-pressed={filter === f}
               onClick={() => {
+                if (
+                  document.getElementById("projects").getBoundingClientRect()
+                    .top < 0
+                )
+                  document
+                    .getElementById("projects")
+                    .scrollIntoView({ behavior: "instant" });
                 setFilter(f);
                 setExpanded(false);
               }}
@@ -184,49 +183,72 @@ function Work({ talk }) {
             </button>
           ))}
         </div>
+        <div className="tracker" aria-label="Jump to project">
+          {visible.map((p, i) => (
+            <button
+              key={p.name}
+              aria-label={"Jump to " + p.name}
+              aria-current={current === i ? "step" : undefined}
+              title={p.name}
+              onClick={() => {
+                const row = gallery.current.querySelectorAll(".project")[i];
+                row.focus({ preventScroll: true });
+                row.scrollIntoView({ block: "center" });
+              }}
+            />
+          ))}
+        </div>
       </div>
-      <div ref={gallery} className="grid">
-        {items.slice(0, expanded ? items.length : 4).map((p) => (
+      <div className="collection">
+        <div ref={gallery} key={filter}>
+          {visible.map((p, i) => (
+            <div
+              className={"entry" + (current === i ? " reading" : "")}
+              key={p.name}
+            >
+              <button
+                className="project"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  select(p);
+                  dialog.current.showModal();
+                }}
+              >
+                <span className="work-meta">
+                  <span>{String(i + 1).padStart(2, "0")}</span> {p.category}{" "}
+                  <em /> {p.type}
+                </span>
+                <span className="work-name">{p.name}</span>
+                <span className="work-summary">{p.summary}</span>
+                <span className="tools">
+                  {p.stack.slice(0, 3).join("   /   ")}
+                </span>
+                <span className="open-case">
+                  <ArrowUpRight />
+                </span>
+              </button>
+            </div>
+          ))}
+        </div>
+        {items.length > 4 && (
           <button
-            key={p.name}
-            className="project"
-            onPointerMove={tiltPreview}
-            onPointerLeave={resetPreview}
+            className="pill outline more"
+            aria-expanded={expanded}
             onClick={() => {
-              select(p);
-              dialog.current.showModal();
+              if (expanded)
+                document.getElementById("projects").scrollIntoView();
+              setExpanded(!expanded);
             }}
           >
-            <Preview project={p} />
-            <div className="projectTitle">
-              <h3>{p.name}</h3>
-              <ArrowUpRight />
-            </div>
-            <div className="mono">
-              {p.type} / {p.category}
-            </div>
-            <p>{p.summary}</p>
+            {expanded
+              ? "Show fewer"
+              : "Show " + (items.length - 4) + " more projects"}
+            {expanded ? <ArrowUp /> : <Plus />}
           </button>
-        ))}
+        )}
       </div>
-      {items.length > 4 && (
-        <button
-          className="pill outline more"
-          onClick={() => {
-            if (expanded) document.getElementById("projects").scrollIntoView();
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? "Show fewer" : "Show all " + items.length + " projects"}
-          {expanded ? <ArrowUp /> : <Plus />}
-        </button>
-      )}
       <dialog className="case" ref={dialog} aria-labelledby="project-title">
-        <Preview project={project} />
         <div className="case-copy">
-          {project.repo !== "rubik-solver" && (
-            <small className="sample-label">Interface concept</small>
-          )}
           <button
             className="close"
             aria-label="Close"
@@ -359,6 +381,7 @@ function CopyEmail() {
 }
 
 export default function App() {
+  const clock = useRef(0);
   const contact = useRef(null),
     cv = useRef(null);
   const [service, setService] = useState("");
@@ -412,53 +435,57 @@ export default function App() {
       </a>
       <Header contact={talk} />
       <main className="wrap">
-        <section id="home">
-          <div className="sky" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
-          <div className="greeting">
-            <span>
-              <img src="/profile.jpg" alt="" width="42" height="42" />
-            </span>
-            Hi, I’m Adam Juliansyah <span aria-hidden="true">👋</span>
-          </div>
-          <h1
-            className="headline"
-            id="title"
-            tabIndex="-1"
-            aria-label="Full-stack developer"
-          >
-            {["FULL", "STACK"].map((word) => (
-              <span key={word} aria-hidden="true">
-                {[...word].map((letter, i) => (
-                  <b key={i}>{letter}</b>
-                ))}
-              </span>
-            ))}
-          </h1>
-          <Robot />
-          <div className="pitch">
-            <strong>Full-stack developer</strong>
-            <p>
-              I build websites, mobile apps and automation tools for businesses.
-            </p>
-          </div>
-          <div className="conversion">
-            <div className="actions">
-              <button className="pill primary" onClick={talk}>
-                Start a project <ArrowUpRight />
-              </button>
-              <a href="#projects" className="pill outline">
-                View work <ArrowDown />
-              </a>
+        <div className="launch" id="top">
+          <section id="home">
+            <ScrollOrbit clock={clock} />
+            <div className="sky" aria-hidden="true">
+              <i />
+              <i />
+              <i />
             </div>
-            <button className="resume" onClick={() => cv.current.showModal()}>
-              <Download size={16} /> Download CV
-            </button>
-          </div>
-        </section>
+            <div className="greeting">
+              <span>
+                <img src="/profile.jpg" alt="" width="42" height="42" />
+              </span>
+              Hi, I’m Adam Juliansyah <span aria-hidden="true">👋</span>
+            </div>
+            <h1
+              className="headline"
+              id="title"
+              tabIndex="-1"
+              aria-label="Full-stack developer"
+            >
+              {["FULL", "STACK"].map((word) => (
+                <span key={word} aria-hidden="true">
+                  {[...word].map((letter, i) => (
+                    <b key={i}>{letter}</b>
+                  ))}
+                </span>
+              ))}
+            </h1>
+            <Robot clock={clock} />
+            <div className="pitch">
+              <strong>Full-stack developer</strong>
+              <p>
+                I build websites, mobile apps and automation tools for
+                businesses.
+              </p>
+            </div>
+            <div className="conversion">
+              <div className="actions">
+                <button className="pill primary" onClick={talk}>
+                  Start a project <ArrowUpRight />
+                </button>
+                <a href="#projects" className="pill outline">
+                  View work <ArrowDown />
+                </a>
+              </div>
+              <button className="resume" onClick={() => cv.current.showModal()}>
+                <Download size={16} /> Download CV
+              </button>
+            </div>
+          </section>
+        </div>
         <Services talk={talk} />
         <Work talk={talk} />
         <Background />
@@ -476,7 +503,7 @@ export default function App() {
             </span>
             <a href={github}>GitHub ↗</a>
             <a href="https://www.linkedin.com/in/adamjuliansyah">LinkedIn ↗</a>
-            <a href="#home">Back to top ↑</a>
+            <a href="#top">Back to top ↑</a>
           </div>
         </div>
       </footer>
