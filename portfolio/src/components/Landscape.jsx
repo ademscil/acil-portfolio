@@ -8,6 +8,7 @@ export default function Landscape({ paused }) {
   useEffect(() => {
     const root = sky.current;
     const views = [...root.querySelectorAll("img")];
+    let fallback = 0;
     const chapter = stops.map((id) => document.getElementById(id));
     const { view, timeline } = journey();
     let scene,
@@ -44,11 +45,16 @@ export default function Landscape({ paused }) {
       // Hold each composition through the first third, then dissolve into the next.
       const t = Math.max(0, (view.travel - base - 0.32) / 0.68);
       const mix = t * t * (3 - 2 * t);
+      const ready = (image) => image?.complete && image.naturalWidth > 0;
+      if (ready(views[base])) fallback = base;
       views.forEach((image, index) => {
         const distance = index - base;
         if ((distance === 0 || (distance === 1 && progress > 0.05)) &&
             !image.hasAttribute("src")) image.src = "/" + frames[index] + ".webp";
-        image.style.opacity = distance === 0 ? 1 : distance === 1 ? mix : 0;
+        const waiting = !ready(views[base]) && ready(views[fallback]);
+        image.style.opacity = waiting
+          ? Number(index === fallback)
+          : distance === 0 ? 1 : distance === 1 && ready(image) ? mix : 0;
       });
       document.documentElement.style.setProperty("--read", progress / 6);
       document
@@ -92,6 +98,7 @@ export default function Landscape({ paused }) {
       .forEach((el) =>
         modals.observe(el, { attributes: true, attributeFilter: ["open"] }),
       );
+    views.forEach((image) => image.addEventListener("load", scroll));
     measure();
     const size = window.ResizeObserver ? new ResizeObserver(measure) : null;
     size?.observe(document.body);
@@ -116,6 +123,7 @@ export default function Landscape({ paused }) {
       cancelAnimationFrame(frame);
       size?.disconnect();
       modals.disconnect();
+      views.forEach((image) => image.removeEventListener("load", scroll));
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", scroll);
