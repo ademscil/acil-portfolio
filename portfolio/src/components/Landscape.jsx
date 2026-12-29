@@ -13,6 +13,7 @@ export default function Landscape({ paused }) {
       alive = true,
       offsets = [],
       time = 0,
+      movingUntil = 0,
       last = 0,
       x = 0,
       y = 0,
@@ -22,7 +23,8 @@ export default function Landscape({ paused }) {
       if (!alive || document.hidden || document.querySelector("dialog[open]"))
         return;
       if (!paused) frame = requestAnimationFrame(render);
-      if (!paused && now - last < 32) return;
+      // Match the display while scrubbing, save GPU time when idle.
+      if (!paused && now > movingUntil && now - last < 32) return;
       if (!paused) time += Math.min(50, now - last) / 1000;
       last = now;
       x += (px - x) * 0.065;
@@ -30,6 +32,7 @@ export default function Landscape({ paused }) {
       scene?.render(view, time, x, y);
     }
     function scroll() {
+      movingUntil = performance.now() + 140;
       const progress =
         window.scrollY <= 0 ? 0 : positionAt(window.scrollY, offsets);
       timeline.seek((paused ? Math.round(progress) : progress) * 1000);
@@ -44,7 +47,7 @@ export default function Landscape({ paused }) {
       document.documentElement.style.setProperty("--read", progress / 6);
       document
         .getElementById("home")
-        .style.setProperty("--exit", paused ? 0 : Math.min(1, progress));
+        .style.setProperty("--exit", paused ? 0 : Math.min(1, progress * 1.35));
       if (paused) render(0);
     }
     function measure() {

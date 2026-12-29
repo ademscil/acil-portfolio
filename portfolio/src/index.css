@@ -300,8 +300,18 @@ figcaption button {
 }
 .hero-copy {
   max-width: 55%;
-  translate: 0 calc(var(--exit, 0) * -4vh);
-  opacity: calc(1 - var(--exit, 0) * 0.85);
+  translate: 0 calc(var(--exit, 0) * 17svh);
+  scale: calc(1 - var(--exit, 0) * 0.1);
+  transform-origin: left center;
+  opacity: calc(1 - var(--exit, 0));
+}
+.headline span:nth-child(2) {
+  translate: calc(var(--exit, 0) * 5vw) 0;
+}
+#home:focus-within .hero-copy {
+  opacity: 1;
+  translate: none;
+  scale: none;
 }
 .kicker,
 .mono,
@@ -557,7 +567,7 @@ h2 i {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not(:has(.landscape.paused)) {
     scroll-behavior: smooth;
   }
   .bar {

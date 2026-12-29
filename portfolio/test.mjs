@@ -2,6 +2,20 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
+import { createHash } from "node:crypto";
+
+test("Vanta Rift registered sources and published assets are byte-exact", () => {
+  const { files } = JSON.parse(readFileSync("vanta-source.json", "utf8"));
+  assert.equal(Object.keys(files).length, 13);
+  for (const [path, hash] of Object.entries(files)) {
+    const paths = path.startsWith("public/")
+      ? [path, path.replace(/^public\//, "dist/")]
+      : [path];
+    for (const file of paths) {
+      assert.equal(createHash("sha256").update(readFileSync(file)).digest("hex"), hash, file);
+    }
+  }
+});
 
 test("production portfolio with WebGL disabled", async () => {
   const html = readFileSync("dist/index.html", "utf8");
@@ -75,6 +89,7 @@ test("production portfolio with WebGL disabled", async () => {
     await import("./dist" + find("script[type=module]").getAttribute("src"));
     await wait();
     assert.ok(find("img.poster"));
+    assert.ok(find('#about a[href="/vanta/"]'));
     assert.equal(all("main section.chapter").length, 5);
     assert.equal(all("#questions details").length, 6);
     assert.equal(find("figure img").getAttribute("src"), "/studio.webp");

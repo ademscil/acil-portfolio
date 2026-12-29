@@ -27,6 +27,8 @@ import Landscape from "./components/Landscape";
 import Questions from "./components/Questions";
 import Robot from "./components/Robot";
 import ContactModal from "./components/ContactModal";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 
 const links = ["Home", "Projects", "Services", "Experience", "About"];
 const github = "https://github.com/ademscil";
@@ -360,6 +362,9 @@ function Background({ cv }) {
             >
               <Box /> 3D playground
             </button>
+            <a className="demo-link" href="/vanta/" target="_blank" rel="noopener noreferrer">
+              Vanta Rift by ThreeUI <ArrowUpRight />
+            </a>
           </div>
           <dialog
             className="toy"
@@ -448,6 +453,26 @@ export default function App() {
   }, []);
   const contact = useRef(null),
     cv = useRef(null);
+  useEffect(() => {
+    if (paused || !window.ResizeObserver) return;
+    const wheel = new Lenis({
+      autoRaf: true,
+      lerp: 0.125,
+      stopInertiaOnNavigate: true,
+      prevent: (node) => node.tagName === "DIALOG",
+    });
+    const sync = () => {
+      if (document.querySelector("dialog[open]")) wheel.stop();
+      else wheel.start();
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, { subtree: true, attributeFilter: ["open"] });
+    sync();
+    return () => {
+      observer.disconnect();
+      wheel.destroy();
+    };
+  }, [paused]);
   const [service, setService] = useState("");
   const [download, setDownload] = useState("");
   const talk = (topic = "") => {
