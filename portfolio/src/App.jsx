@@ -14,23 +14,28 @@ import {
   Check,
   Mail,
   Plus,
+  Pause,
+  Play,
+  ArrowRight,
+  Box,
+  MapPin,
 } from "lucide-react";
 import { projects, roles, skills, certificates } from "./data/profile";
 import Services from "./components/Services";
 import { animate, stagger } from "animejs";
-import "./motion.css";
-import ScrollOrbit from "./components/ScrollOrbit";
-import "./showcase.css";
+import Landscape from "./components/Landscape";
+import Questions from "./components/Questions";
 import Robot from "./components/Robot";
 import ContactModal from "./components/ContactModal";
 
-const links = ["Home", "Services", "Projects", "Experience", "About"];
+const links = ["Home", "Projects", "Services", "Experience", "About"];
 const github = "https://github.com/ademscil";
 const email = "adamjuliansyahcv@gmail.com";
 
 function Header({ contact }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("Home");
+  const [scrolled, setScrolled] = useState(false);
   const menu = useRef(null);
   const navigation = useRef(null);
   useEffect(() => {
@@ -41,6 +46,7 @@ function Header({ contact }) {
       document.getElementById(label.toLowerCase()),
     );
     function update() {
+      setScrolled(window.scrollY > 40);
       const section = sections.findLastIndex(
         (el) => el.getBoundingClientRect().top <= 140,
       );
@@ -52,6 +58,7 @@ function Header({ contact }) {
   }, []);
   return (
     <header
+      className={scrolled || open ? "solid" : ""}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           setOpen(false);
@@ -75,7 +82,7 @@ function Header({ contact }) {
               onClick={() => setOpen(false)}
               aria-current={active === label ? "location" : undefined}
             >
-              {label}
+              {label === "Projects" ? "Work" : label}
             </a>
           ))}
         </nav>
@@ -103,7 +110,7 @@ function Header({ contact }) {
   );
 }
 
-function Work({ talk }) {
+function Work({ talk, paused }) {
   const [filter, setFilter] = useState("All");
   const [expanded, setExpanded] = useState(false);
   const [project, select] = useState(projects[0]);
@@ -128,34 +135,34 @@ function Work({ talk }) {
     update();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    const animation = window.matchMedia(
-      "(prefers-reduced-motion: no-preference)",
-    ).matches
-      ? animate(expanded ? rows.slice(4) : rows, {
-          opacity: [0, 1],
-          x: [20, 0],
-          delay: stagger(55),
-          duration: 430,
-          ease: "outCubic",
-        })
-      : null;
+    const animation =
+      !paused &&
+      window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+        ? animate(expanded ? rows.slice(4) : rows, {
+            opacity: [0, 1],
+            x: [20, 0],
+            delay: stagger(55),
+            duration: 430,
+            ease: "outCubic",
+          })
+        : null;
     return () => {
       animation?.revert();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [expanded, filter]);
+  }, [expanded, filter, paused]);
   const items = projects.filter(
     (p) => filter === "All" || p.category === filter,
   );
   const visible = expanded ? items : items.slice(0, 4);
   return (
-    <section id="projects">
+    <section id="projects" className="chapter wrap">
       <div className="heading">
+        <div className="kicker">01 &nbsp; / &nbsp; Portfolio</div>
         <h2>
-          Selected <br />
-          work<span>.</span>
+          Selected <i>work</i>
         </h2>
         <div className="filters">
           {["All", "Enterprise", "Independent"].map((f) => (
@@ -286,12 +293,16 @@ function Work({ talk }) {
   );
 }
 
-function Background() {
+function Background({ cv }) {
+  const toy = useRef(null);
+  const [demo, setDemo] = useState(false);
+  const clock = useRef(0);
   return (
     <>
-      <section id="experience">
+      <section id="experience" className="chapter wrap">
+        <div className="kicker">03 &nbsp; / &nbsp; Career</div>
         <h2>
-          Experience<span>.</span>
+          Work <i>experience</i>
         </h2>
         {roles.map(([date, role, company, description]) => (
           <article key={role}>
@@ -304,22 +315,67 @@ function Background() {
           </article>
         ))}
       </section>
-      <section id="about">
-        <div>
-          <h2>
-            About me<span>.</span>
-          </h2>
-          <img src="/profile.jpg" loading="lazy" alt="Adam Juliansyah" />
-          <p>
-            I’m a Jakarta-based developer at PT Astra Otoparts Tbk. I started in
-            IT operations, where I learned to trace issues from a user’s screen
-            to the services behind it. Today I build those services and the
-            tools people use to work with them.
-          </p>
-          <h3>Telkom University</h3>
-          <p>Bachelor of Informatics (S.Kom.) · 2014–2020</p>
+      <section id="about" className="chapter wrap">
+        <div className="portrait">
+          <img
+            src="/profile.jpg"
+            width="400"
+            height="400"
+            loading="lazy"
+            alt="Adam Juliansyah"
+          />
+          <div>
+            <MapPin /> Jakarta, Indonesia
+          </div>
         </div>
-        <div>
+        <div className="bio">
+          <div className="kicker">04 &nbsp; / &nbsp; About</div>
+          <h2>
+            Hi, I’m <i>Adam.</i>
+          </h2>
+          <p>
+            I’m a full-stack software engineer at PT Astra Otoparts Tbk. Before
+            I built software, I helped people troubleshoot it. That’s still
+            where I start each project, by asking what gets in the way of
+            someone finishing their work.
+          </p>
+          <p>
+            I studied Informatics at Telkom University and graduated in 2020.
+            Today I work across web, Android, backend services and test
+            automation.
+          </p>
+          <div className="bio-actions">
+            <button
+              className="pill outline resume"
+              onClick={() => cv.current.showModal()}
+            >
+              <Download /> Download CV
+            </button>
+            <button
+              className="demo-link"
+              onClick={() => {
+                setDemo(true);
+                toy.current.showModal();
+              }}
+            >
+              <Box /> 3D playground
+            </button>
+          </div>
+          <dialog
+            className="toy"
+            ref={toy}
+            aria-label="Interactive robot"
+            onClose={() => setDemo(false)}
+          >
+            <button
+              className="close"
+              aria-label="Close"
+              onClick={() => toy.current.close()}
+            >
+              <X />
+            </button>
+            {demo && <Robot clock={clock} />}
+          </dialog>
           <h3 id="skills">Skills & tools</h3>
           {skills.map(([title, tools]) => (
             <div key={title}>
@@ -381,7 +437,15 @@ function CopyEmail() {
 }
 
 export default function App() {
-  const clock = useRef(0);
+  const [paused, setPaused] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: no-preference)").matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change = (e) => setPaused(e.matches);
+    query.addEventListener?.("change", change);
+    return () => query.removeEventListener?.("change", change);
+  }, []);
   const contact = useRef(null),
     cv = useRef(null);
   const [service, setService] = useState("");
@@ -396,34 +460,16 @@ export default function App() {
       const tl = gsap.timeline({
         defaults: { ease: "power3.out", clearProps: "opacity,transform" },
       });
-      tl.from(".bar > *", { opacity: 0, y: -16, stagger: 0.07, duration: 0.6 })
+      tl.from(".bar,.hero-copy .kicker", { opacity: 0, y: -12, duration: 0.52 })
         .from(
           ".headline b",
-          {
-            opacity: 0,
-            yPercent: 110,
-            rotationX: -65,
-            stagger: 0.06,
-            duration: 0.88,
-          },
-          0.1,
+          { yPercent: 108, rotation: 3, stagger: 0.095, duration: 0.85 },
+          0.05,
         )
         .from(
-          ".stage",
-          {
-            y: 95,
-            rotation: 18,
-            scale: 0.5,
-            opacity: 0,
-            duration: 1.35,
-            ease: "back.out(1.22)",
-          },
-          0.23,
-        )
-        .from(
-          ".greeting,.pitch,.actions,.resume,figcaption",
-          { opacity: 0, y: 25, stagger: 0.085, duration: 0.62 },
-          0.55,
+          ".hero-copy p,.actions,.hero-base",
+          { y: 18, opacity: 0, stagger: 0.065, duration: 0.58 },
+          0.36,
         );
     });
     return () => media.revert();
@@ -433,68 +479,76 @@ export default function App() {
       <a className="skip" href="#title">
         Skip to content
       </a>
+      <Landscape paused={paused} />
       <Header contact={talk} />
-      <main className="wrap">
-        <div className="launch" id="top">
-          <section id="home">
-            <ScrollOrbit clock={clock} />
-            <div className="sky" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+      <button
+        className="motion-toggle"
+        aria-label={paused ? "Play motion" : "Pause motion"}
+        title={paused ? "Play motion" : "Pause motion"}
+        onClick={() => setPaused(!paused)}
+      >
+        {paused ? <Play /> : <Pause />}
+      </button>
+      <main id="top">
+        <section id="home" className="wrap">
+          <div className="hero-copy">
+            <div className="kicker">
+              <span className="signal" /> Jakarta, Indonesia
             </div>
-            <div className="greeting">
+            <h1 className="headline" id="title" tabIndex="-1">
               <span>
-                <img src="/profile.jpg" alt="" width="42" height="42" />
+                <b>Full-stack</b>
               </span>
-              Hi, I’m Adam Juliansyah <span aria-hidden="true">👋</span>
-            </div>
-            <h1
-              className="headline"
-              id="title"
-              tabIndex="-1"
-              aria-label="Full-stack developer"
-            >
-              {["FULL", "STACK"].map((word) => (
-                <span key={word} aria-hidden="true">
-                  {[...word].map((letter, i) => (
-                    <b key={i}>{letter}</b>
-                  ))}
-                </span>
-              ))}
+              <span>
+                <b>
+                  <i>Developer.</i>
+                </b>
+              </span>
             </h1>
-            <Robot clock={clock} />
-            <div className="pitch">
-              <strong>Full-stack developer</strong>
-              <p>
-                I build websites, mobile apps and automation tools for
-                businesses.
-              </p>
-            </div>
-            <div className="conversion">
-              <div className="actions">
-                <button className="pill primary" onClick={talk}>
-                  Start a project <ArrowUpRight />
-                </button>
-                <a href="#projects" className="pill outline">
-                  View work <ArrowDown />
-                </a>
-              </div>
-              <button className="resume" onClick={() => cv.current.showModal()}>
-                <Download size={16} /> Download CV
+            <p>
+              I’m Adam Juliansyah, a software engineer at Astra Otoparts. I
+              build web and mobile apps that turn manual work into simple,
+              repeatable steps.
+            </p>
+            <div className="actions">
+              <button className="pill primary" onClick={talk}>
+                Start a project <ArrowUpRight />
               </button>
+              <a href="#projects" className="text-link">
+                View work <ArrowDown />
+              </a>
             </div>
-          </section>
-        </div>
+          </div>
+          <div className="hero-base">
+            <a href="#projects" className="scroll-hint">
+              <span />
+              Scroll to explore
+            </a>
+            <div className="scenes">
+              <span>
+                01 <em>/ 03</em>
+              </span>{" "}
+              The hillside
+              <a href="#services" aria-label="Next scene, the studio">
+                <ArrowRight />
+              </a>
+            </div>
+          </div>
+        </section>
+        <Work talk={talk} paused={paused} />
         <Services talk={talk} />
-        <Work talk={talk} />
-        <Background />
+        <Background cv={cv} />
+        <Questions />
       </main>
       <footer id="contact">
         <div className="wrap">
-          <p>Have a project in mind?</p>
-          <button className="footer-talk" onClick={talk}>
-            Let’s talk <ArrowUpRight />
+          <div className="kicker">03 / 03 &nbsp; The terrace</div>
+          <h2>
+            What should <br />
+            <i>we build?</i>
+          </h2>
+          <button className="pill primary" onClick={talk}>
+            Start a project <ArrowUpRight />
           </button>
           <div>
             <span className="email">

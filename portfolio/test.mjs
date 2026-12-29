@@ -16,6 +16,25 @@ test("production portfolio with WebGL disabled", async () => {
     addListener() {},
     addEventListener() {},
   });
+  // jsdom has no layout engine. Supply stable document coordinates for the camera.
+  const sectionY = {
+    home: 0,
+    projects: 900,
+    services: 2480,
+    experience: 3410,
+    about: 4280,
+    questions: 5290,
+    contact: 6080,
+  };
+  Object.defineProperty(document.documentElement, "scrollHeight", {
+    value: 6000 + window.innerHeight,
+  });
+  const bounds = window.HTMLElement.prototype.getBoundingClientRect;
+  window.HTMLElement.prototype.getBoundingClientRect = function () {
+    if (Object.hasOwn(sectionY, this.id))
+      return { ...bounds.call(this), top: sectionY[this.id] - window.scrollY };
+    return bounds.call(this);
+  };
   window.HTMLCanvasElement.prototype.getContext = () => null;
   // jsdom does not implement native top-layer behavior. Test dialog content only.
   window.HTMLDialogElement.prototype.showModal ??= function () {
@@ -56,21 +75,36 @@ test("production portfolio with WebGL disabled", async () => {
     await import("./dist" + find("script[type=module]").getAttribute("src"));
     await wait();
     assert.ok(find("img.poster"));
-    await click("figure button");
-    assert.equal(!!find("figure.paused"), motion);
-    await click("figure button");
-    assert.equal(!!find("figure.paused"), !motion);
-    window.scrollY = 330;
-    window.dispatchEvent(new window.Event("scroll"));
-    await wait();
+    assert.equal(all("main section.chapter").length, 5);
+    assert.equal(all("#questions details").length, 6);
+    assert.equal(find("figure img").getAttribute("src"), "/studio.webp");
+    await click(".motion-toggle");
+    assert.equal(!!find(".landscape.paused"), motion);
+    await click(".motion-toggle");
+    assert.equal(!!find(".landscape.paused"), !motion);
     assert.equal(
-      Number(find(".headline b").style.getPropertyValue("--fade")) < 1,
-      motion,
+      find(".landscape img:nth-child(2)").hasAttribute("src"),
+      false,
+    );
+    window.scrollY = 2400;
+    window.dispatchEvent(new window.Event("scroll"));
+    assert.equal(find(".landscape img:nth-child(2)").style.opacity, "1");
+    assert.equal(
+      find(".landscape img:nth-child(3)").hasAttribute("src"),
+      false,
+    );
+    window.scrollY = 6000;
+    window.dispatchEvent(new window.Event("scroll"));
+    assert.equal(
+      find(".landscape img:last-of-type").getAttribute("src"),
+      "/night.webp",
     );
     window.scrollY = 0;
     window.dispatchEvent(new window.Event("scroll"));
-    await wait();
-    assert.equal(find(".headline b").style.getPropertyValue("--fade"), "1");
+    assert.equal(find(".landscape img:last-of-type").style.opacity, "0");
+    await click(".demo-link");
+    assert.ok(find("dialog[open] .stage img"));
+    await click("dialog[open] .close");
     await click(".actions button");
     assert.ok(find("dialog[open] form"));
     await click("dialog[open] .close");
@@ -145,20 +179,27 @@ test("production portfolio with WebGL disabled", async () => {
   }
 });
 
-test("scroll animation is reversible even after a direct jump", async () => {
-  const { heroSequence } = await import("./src/sequence.js");
-  const { timeline, scene, letters } = heroSequence();
-  timeline.seek(400);
-  const mid = scene.orbit;
-  assert.ok(mid > 0 && mid < 1);
-  assert.ok(letters[4].split > letters[0].split);
-  timeline.seek(timeline.duration);
-  assert.equal(scene.orbit, 1);
-  assert.equal(scene.wave, 1);
-  timeline.seek(400);
-  assert.equal(scene.orbit, mid);
-  timeline.seek(0);
-  assert.ok(letters.every((letter) => letter.split === 0));
-  assert.equal(scene.zoom, 0);
+test("scroll progresses through all seven chapters and reverses after a jump", async () => {
+  const { journey, positionAt, stops } = await import("./src/sequence.js");
+  const { timeline, view } = journey();
+  const layout = [0, 820, 2400, 3330, 4200, 5210, 6000];
+  const states = [];
+  assert.equal(stops.length, layout.length);
+  for (let y = 0; y <= 6000; y += 50) {
+    const progress = positionAt(y, layout);
+    timeline.seek(progress * 1000);
+    assert.ok(Math.abs(view.travel - progress) < 0.001);
+    states.push([view.zoom, view.desk, view.night, view.shade]);
+  }
+  assert.equal(view.night, 1);
+  for (let n = states.length - 1; n >= 0; n--) {
+    timeline.seek(positionAt(n * 50, layout) * 1000);
+    assert.deepEqual([view.zoom, view.desk, view.night, view.shade], states[n]);
+  }
+  assert.equal(view.desk, 0);
+  assert.equal(view.zoom, 1);
+  assert.equal(positionAt(2400, layout), 2);
+  assert.equal(positionAt(-20, layout), 0);
+  assert.equal(positionAt(8000, layout), 6);
   timeline.revert();
 });

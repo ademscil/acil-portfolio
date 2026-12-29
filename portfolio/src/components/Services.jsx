@@ -1,40 +1,43 @@
-﻿import { createElement } from "react";
-import { Globe, Smartphone, Workflow, ArrowUpRight } from "lucide-react";
-
+﻿import { ArrowUpRight, ArrowRight } from "lucide-react";
 const offerings = [
   [
-    Globe,
     "Websites & web apps",
-    "A landing page to win inquiries, a booking site, or a customer portal with its own admin dashboard.",
+    "Give customers a way to book, order or register. Give your team a dashboard to manage it.",
   ],
   [
-    Smartphone,
     "Mobile development",
-    "Android and cross-platform apps for customers or field teams, with offline access where it matters.",
+    "Help field teams find routes, collect information and access records on Android, even with limited connectivity.",
   ],
   [
-    Workflow,
     "APIs & automation",
-    "Connect payments, orders and reporting across your tools. Replace repeat data entry with automated workflows.",
+    "Connect orders, payments and reports so your team enters information once.",
   ],
 ];
 export default function Services({ talk }) {
   return (
-    <section id="services">
+    <section id="services" className="chapter wrap">
+      <div className="kicker">02 &nbsp; / &nbsp; Services</div>
       <h2>
-        What I build<span>.</span>
+        What I <i>build</i>
       </h2>
       <div className="services">
-        {offerings.map(([Icon, name, description]) => (
-          <button key={name} onClick={() => talk(name)}>
-            <div className="glyph">{createElement(Icon, { size: 34 })}</div>
-            <h3>{name}</h3>
-            <p>{description}</p>
-            <span>
-              Discuss a project <ArrowUpRight size={17} />
-            </span>
+        {offerings.map(([title, body]) => (
+          <button key={title} onClick={() => talk(title)}>
+            <strong>
+              {title} <ArrowUpRight />
+            </strong>
+            <span>{body}</span>
           </button>
         ))}
+      </div>
+      <div className="scenes">
+        <span>
+          02 <em>/ 03</em>
+        </span>{" "}
+        The studio{" "}
+        <a href="#contact" aria-label="Next scene, the terrace">
+          <ArrowRight />
+        </a>
       </div>
     </section>
   );

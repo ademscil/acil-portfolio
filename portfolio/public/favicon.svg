@@ -1,3 +1,1 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
- <defs><linearGradient id="planet" x2=".8" y2="1"><stop stop-color="#eeeaff"/><stop offset="1" stop-color="#8054ff"/></linearGradient></defs>
- <g transform="rotate(-32 26 26)"><circle cx="26" cy="26" r="16" fill="url(#planet)"/><path d="M9 24 Q-6 32 26 32 Q58 32 43 24" stroke="#070512" stroke-width="6" fill="none"/><path d="M11 21 C-27 36 79 36 41 21" stroke="#d1bcff" stroke-width="3" fill="none"/></g><path fill="white" d="M40 0l1.6 5L47 7l-5.4 1.6L40 14l-1.8-5.4L33 7l5.2-2z"/></svg>
+﻿<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><g fill="#ffa05b"><path d="M2 25a22 22 0 0144 0L33 17 20 28 13 22 2 30Z"/><path d="M4 33l9-7 7 6 13-11 12 8-2 5-10-7-13 11-7-6-6 5Z"/><path d="M10 40l3-3 7 6 13-11 8 5a22 22 0 01-31 3"/></g></svg>

@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@babylonjs/core": "^9.40.0",
-    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/onest": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
     "@gsap/react": "^2.1.2",
     "animejs": "^5.1.0",
     "gsap": "^3.15.0",
