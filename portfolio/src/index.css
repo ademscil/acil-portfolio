@@ -239,10 +239,9 @@ figcaption button {
   backdrop-filter: blur(15px);
 }
 .motion-toggle {
-  position: fixed;
-  right: max(var(--edge), calc(50% - 770px));
-  bottom: 30px;
-  z-index: 7;
+  margin-left: auto;
+  margin-right: 10px;
+  flex: none;
 }
 .motion-toggle svg {
   width: 16px;
@@ -269,6 +268,10 @@ figcaption button {
   object-position: 69% 50%;
   transform: scale(var(--depth, 1));
   transform-origin: 73% 42%;
+}
+.landscape :is(.satellite, .workspace, .avenue) {
+  object-position: 23% 50%;
+  transform-origin: 25% 65%;
 }
 .landscape img:not(:first-child) {
   opacity: 0;
@@ -319,7 +322,7 @@ figcaption button {
 .scroll-hint,
 .scenes,
 .eyebrow,
-.portrait div {
+.portrait-meta {
   font:
     500 12px/1.5 "Cascadia Mono",
     Consolas,
@@ -359,6 +362,7 @@ h1 b {
   display: block;
   font-weight: inherit;
 }
+.portrait strong i,
 h1 i,
 h2 i {
   font:
@@ -394,7 +398,7 @@ h2 i {
   position: absolute;
   bottom: 30px;
   left: 0;
-  right: 56px;
+  right: 0;
 }
 .scroll-hint {
   gap: 14px;
@@ -454,8 +458,9 @@ h2 i {
     width: fit-content;
     font-size: 19px;
   }
-  .bar .dark {
-    margin-left: auto;
+  .motion-toggle {
+    width: 36px;
+    height: 36px;
   }
   .menu {
     display: grid;
@@ -497,7 +502,7 @@ h2 i {
     margin-right: -9px;
   }
   .landscape img {
-    object-position: 78% 50%;
+    object-position: 72% 50%;
   }
   .landscape:after {
     background:
@@ -534,7 +539,6 @@ h2 i {
     font-size: 14px;
     gap: 6px;
   }
-  .motion-toggle,
   .hero-base {
     bottom: 18px;
   }
@@ -549,7 +553,9 @@ h2 i {
     justify-content: end;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 400px) {
+  .bar .dark { padding: 0 10px; }
+  .motion-toggle { margin-right: 6px; }
   .brand {
     font-size: 14px;
   }

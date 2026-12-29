@@ -1,6 +1,8 @@
 ﻿import { useEffect, useRef } from "react";
 import { journey, positionAt, stops } from "../sequence";
 
+const frames = ["orbit", "satellite", "earth", "descent", "avenue", "workspace", "jakarta"];
+
 export default function Landscape({ paused }) {
   const sky = useRef(null);
   useEffect(() => {
@@ -38,12 +40,16 @@ export default function Landscape({ paused }) {
       timeline.seek((paused ? Math.round(progress) : progress) * 1000);
       root.style.setProperty("--depth", paused ? 1 : view.zoom);
       root.style.setProperty("--shade", view.shade);
-      if (progress > 0.2 && !views[1].hasAttribute("src"))
-        views[1].src = "/desk.webp";
-      if (progress > 2.6 && !views[2].hasAttribute("src"))
-        views[2].src = "/night.webp";
-      views[1].style.opacity = view.desk;
-      views[2].style.opacity = view.night;
+      const base = Math.floor(view.travel);
+      // Hold each composition through the first third, then dissolve into the next.
+      const t = Math.max(0, (view.travel - base - 0.32) / 0.68);
+      const mix = t * t * (3 - 2 * t);
+      views.forEach((image, index) => {
+        const distance = index - base;
+        if ((distance === 0 || (distance === 1 && progress > 0.05)) &&
+            !image.hasAttribute("src")) image.src = "/" + frames[index] + ".webp";
+        image.style.opacity = distance === 0 ? 1 : distance === 1 ? mix : 0;
+      });
       document.documentElement.style.setProperty("--read", progress / 6);
       document
         .getElementById("home")
@@ -124,9 +130,8 @@ export default function Landscape({ paused }) {
       ref={sky}
       aria-hidden="true"
     >
-      <img className="poster" fetchPriority="high" src="/studio.webp" alt="" />
-      <img alt="" />
-      <img alt="" />
+      <img className="poster" fetchPriority="high" src="/orbit.webp" alt="" />
+      {frames.slice(1).map((name) => <img className={name} key={name} alt="" />)}
       <canvas />
     </figure>
   );

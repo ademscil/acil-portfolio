@@ -26,7 +26,7 @@ export function positionAt(y, offsets) {
   return offsets.length - 1;
 }
 export function journey() {
-  const view = { zoom: 1, desk: 0, night: 0, shade: 0, travel: 0 };
+  const view = { zoom: 1, shade: 0, travel: 0 };
   const timeline = createTimeline({ autoplay: false });
   const move = (start, end, values) =>
     timeline.add(
@@ -35,13 +35,12 @@ export function journey() {
       start * 1000,
     );
   timeline.add(view, { travel: 6, duration: 6000, ease: "linear" }, 0);
-  move(0, 1, { zoom: 1.24, shade: 0.68 });
-  move(1, 1.95, { zoom: 1, desk: 1 });
-  move(1.55, 2, { shade: 0.24 });
-  move(2, 3, { zoom: 1.23, shade: 0.72 });
-  move(3, 3.85, { zoom: 1.08, shade: 0.58 });
-  move(3.85, 5, { night: 1, zoom: 1.24 });
-  move(4, 5, { shade: 0.72 });
-  move(5, 6, { zoom: 1, shade: 0.04 });
+  // Approach each scene, then ease back as the next chapter comes into view.
+  const shades = [0, 0.32, 0.44, 0.38, 0.58, 0.34, 0.13];
+  for (let i = 1; i < stops.length; i++) {
+    move(i - 1, i - 0.38, { zoom: i % 2 ? 1.14 : 1.09 });
+    move(i - 0.38, i, { zoom: 1 });
+    move(i - 1, i, { shade: shades[i] });
+  }
   return { timeline, view };
 }

@@ -30,11 +30,37 @@ import ContactModal from "./components/ContactModal";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 
+const localTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Jakarta",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function Portrait() {
+  const [clock, setClock] = useState(() => localTime.format());
+  useEffect(() => {
+    const tick = setInterval(() => setClock(localTime.format()), 1000);
+    return () => clearInterval(tick);
+  }, []);
+  return (
+    <figure className="portrait">
+      <img src="/profile.jpg" width="400" height="400" loading="lazy" alt="Adam Juliansyah" />
+      <figcaption>
+        <strong>Adam <i>Juliansyah</i></strong>
+        <span className="portrait-meta">
+          <MapPin aria-hidden="true" /> Jakarta, ID
+          <time dateTime={clock}>{clock} WIB</time>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
 const links = ["Home", "Projects", "Services", "Experience", "About"];
 const github = "https://github.com/ademscil";
 const email = "adamjuliansyahcv@gmail.com";
 
-function Header({ contact }) {
+function Header({ contact, paused, setPaused }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("Home");
   const [scrolled, setScrolled] = useState(false);
@@ -88,6 +114,14 @@ function Header({ contact }) {
             </a>
           ))}
         </nav>
+        <button
+          className="motion-toggle"
+          aria-label={paused ? "Play motion" : "Pause motion"}
+          title={paused ? "Play motion" : "Pause motion"}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? <Play /> : <Pause />}
+        </button>
         <button
           className="dark pill"
           onClick={() => {
@@ -318,18 +352,7 @@ function Background({ cv }) {
         ))}
       </section>
       <section id="about" className="chapter wrap">
-        <div className="portrait">
-          <img
-            src="/profile.jpg"
-            width="400"
-            height="400"
-            loading="lazy"
-            alt="Adam Juliansyah"
-          />
-          <div>
-            <MapPin /> Jakarta, Indonesia
-          </div>
-        </div>
+        <Portrait />
         <div className="bio">
           <div className="kicker">04 &nbsp; / &nbsp; About</div>
           <h2>
@@ -505,15 +528,7 @@ export default function App() {
         Skip to content
       </a>
       <Landscape paused={paused} />
-      <Header contact={talk} />
-      <button
-        className="motion-toggle"
-        aria-label={paused ? "Play motion" : "Pause motion"}
-        title={paused ? "Play motion" : "Pause motion"}
-        onClick={() => setPaused(!paused)}
-      >
-        {paused ? <Play /> : <Pause />}
-      </button>
+      <Header contact={talk} paused={paused} setPaused={setPaused} />
       <main id="top">
         <section id="home" className="wrap">
           <div className="hero-copy">
@@ -551,10 +566,10 @@ export default function App() {
             </a>
             <div className="scenes">
               <span>
-                01 <em>/ 03</em>
+                01 <em>/ 07</em>
               </span>{" "}
-              The hillside
-              <a href="#services" aria-label="Next scene, the studio">
+              In orbit
+              <a href="#projects" aria-label="Next scene, satellite">
                 <ArrowRight />
               </a>
             </div>
@@ -567,7 +582,7 @@ export default function App() {
       </main>
       <footer id="contact">
         <div className="wrap">
-          <div className="kicker">03 / 03 &nbsp; The terrace</div>
+          <div className="kicker">07 / 07 &nbsp; Jakarta</div>
           <h2>
             What should <br />
             <i>we build?</i>

@@ -32,10 +32,10 @@ export default function Services({ talk }) {
       </div>
       <div className="scenes">
         <span>
-          02 <em>/ 03</em>
+          03 <em>/ 07</em>
         </span>{" "}
-        The studio{" "}
-        <a href="#contact" aria-label="Next scene, the terrace">
+        Earth at night{" "}
+        <a href="#experience" aria-label="Next scene, descent">
           <ArrowRight />
         </a>
       </div>

@@ -235,20 +235,52 @@ article strong {
 article p {
   max-width: 36em;
 }
+.portrait {
+  width: min(88%, 400px, 60vh);
+  overflow: hidden;
+  background: #11233c;
+  border: 1px solid #ffffff42;
+  border-radius: 18px;
+  box-shadow: 0 22px 64px #0006;
+}
 .portrait img {
   display: block;
-  width: min(85%, 400px);
+  width: 100%;
   height: auto;
-  aspect-ratio: 4/5;
-  object-fit: cover;
-  border-radius: 52% 52% 3px 3px;
+  filter: grayscale(1) contrast(1.08);
+  mix-blend-mode: luminosity;
 }
-.portrait div {
-  color: var(--warm);
+.portrait figcaption {
+  position: relative;
+  display: block;
+  margin-top: -38%;
+  padding: 28% 7% 7%;
+  background: linear-gradient(transparent, #05101cee 65%, #050e19);
+}
+.portrait strong {
+  display: block;
+  font-size: clamp(25px, 2.7vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+.portrait .portrait-meta {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 22px;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(10px, 0.86vw, 12px);
+  letter-spacing: 0.06em;
+}
+.portrait-meta svg {
+  color: var(--warm);
+  width: 15px;
+  height: 15px;
+}
+.portrait-meta time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 .bio > p {
   max-width: 35em;
@@ -380,10 +412,9 @@ footer a:hover {
   article p {
     grid-column: 2;
   }
-  .portrait img {
-    width: min(75%, 340px);
-  }
   .portrait {
+    top: auto;
+    width: min(100%, 350px);
     margin-bottom: 45px;
   }
 }
@@ -485,11 +516,9 @@ footer a:hover {
     }
     @keyframes frame-portrait {
       from {
-        clip-path: inset(18% 12% 18% 12% round 50%);
-        scale: 0.88;
+        scale: 1.12;
       }
       to {
-        clip-path: inset(0 round 0);
         scale: 1;
       }
     }

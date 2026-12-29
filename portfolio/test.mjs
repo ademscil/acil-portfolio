@@ -92,7 +92,7 @@ test("production portfolio with WebGL disabled", async () => {
     assert.ok(find('#about a[href="/vanta/"]'));
     assert.equal(all("main section.chapter").length, 5);
     assert.equal(all("#questions details").length, 6);
-    assert.equal(find("figure img").getAttribute("src"), "/studio.webp");
+    assert.equal(find("figure img").getAttribute("src"), "/orbit.webp");
     await click(".motion-toggle");
     assert.equal(!!find(".landscape.paused"), motion);
     await click(".motion-toggle");
@@ -103,16 +103,18 @@ test("production portfolio with WebGL disabled", async () => {
     );
     window.scrollY = 2400;
     window.dispatchEvent(new window.Event("scroll"));
-    assert.equal(find(".landscape img:nth-child(2)").style.opacity, "1");
+    assert.equal(find(".landscape img:nth-child(3)").style.opacity, "1");
     assert.equal(
-      find(".landscape img:nth-child(3)").hasAttribute("src"),
+      find(".landscape img:nth-child(5)").hasAttribute("src"),
       false,
     );
+    assert.match(find(".portrait time").textContent, /^\d{2}:\d{2} WIB$/);
+    assert.equal(all(".landscape img").length, 7);
     window.scrollY = 6000;
     window.dispatchEvent(new window.Event("scroll"));
     assert.equal(
       find(".landscape img:last-of-type").getAttribute("src"),
-      "/night.webp",
+      "/jakarta.webp",
     );
     window.scrollY = 0;
     window.dispatchEvent(new window.Event("scroll"));
@@ -204,14 +206,14 @@ test("scroll progresses through all seven chapters and reverses after a jump", a
     const progress = positionAt(y, layout);
     timeline.seek(progress * 1000);
     assert.ok(Math.abs(view.travel - progress) < 0.001);
-    states.push([view.zoom, view.desk, view.night, view.shade]);
+    states.push([view.zoom, view.travel, view.shade]);
   }
-  assert.equal(view.night, 1);
+  assert.equal(view.travel, 6);
   for (let n = states.length - 1; n >= 0; n--) {
     timeline.seek(positionAt(n * 50, layout) * 1000);
-    assert.deepEqual([view.zoom, view.desk, view.night, view.shade], states[n]);
+    assert.deepEqual([view.zoom, view.travel, view.shade], states[n]);
   }
-  assert.equal(view.desk, 0);
+  assert.equal(view.travel, 0);
   assert.equal(view.zoom, 1);
   assert.equal(positionAt(2400, layout), 2);
   assert.equal(positionAt(-20, layout), 0);
