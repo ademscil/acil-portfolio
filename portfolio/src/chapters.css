@@ -238,7 +238,7 @@ article p {
 .portrait {
   width: min(88%, 400px, 60vh);
   overflow: hidden;
-  background: #11233c;
+  background: #180f18;
   border: 1px solid #ffffff42;
   border-radius: 18px;
   box-shadow: 0 22px 64px #0006;
@@ -247,15 +247,14 @@ article p {
   display: block;
   width: 100%;
   height: auto;
-  filter: grayscale(1) contrast(1.08);
-  mix-blend-mode: luminosity;
+  object-fit: cover;
 }
 .portrait figcaption {
   position: relative;
   display: block;
   margin-top: -38%;
   padding: 28% 7% 7%;
-  background: linear-gradient(transparent, #05101cee 65%, #050e19);
+  background: linear-gradient(transparent, #1c131b 61%, #180f18);
 }
 .portrait strong {
   display: block;
@@ -270,7 +269,8 @@ article p {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
-  font-size: clamp(10px, 0.86vw, 12px);
+  font-size: clamp(10px, 0.8vw, 12px);
+  flex-wrap: wrap;
   letter-spacing: 0.06em;
 }
 .portrait-meta svg {

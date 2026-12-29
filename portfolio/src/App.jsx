@@ -16,8 +16,6 @@ import {
   Plus,
   Pause,
   Play,
-  ArrowRight,
-  Box,
   MapPin,
 } from "lucide-react";
 import { projects, roles, skills, certificates } from "./data/profile";
@@ -25,7 +23,7 @@ import Services from "./components/Services";
 import { animate, stagger } from "animejs";
 import Landscape from "./components/Landscape";
 import Questions from "./components/Questions";
-import Robot from "./components/Robot";
+import FlightMap from "./components/FlightMap";
 import ContactModal from "./components/ContactModal";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
@@ -48,7 +46,7 @@ function Portrait() {
       <figcaption>
         <strong>Adam <i>Juliansyah</i></strong>
         <span className="portrait-meta">
-          <MapPin aria-hidden="true" /> Jakarta, ID
+          <MapPin aria-hidden="true" /> Jakarta, Indonesia
           <time dateTime={clock}>{clock} WIB</time>
         </span>
       </figcaption>
@@ -330,9 +328,6 @@ function Work({ talk, paused }) {
 }
 
 function Background({ cv }) {
-  const toy = useRef(null);
-  const [demo, setDemo] = useState(false);
-  const clock = useRef(0);
   return (
     <>
       <section id="experience" className="chapter wrap">
@@ -376,34 +371,7 @@ function Background({ cv }) {
             >
               <Download /> Download CV
             </button>
-            <button
-              className="demo-link"
-              onClick={() => {
-                setDemo(true);
-                toy.current.showModal();
-              }}
-            >
-              <Box /> 3D playground
-            </button>
-            <a className="demo-link" href="/vanta/" target="_blank" rel="noopener noreferrer">
-              Vanta Rift by ThreeUI <ArrowUpRight />
-            </a>
           </div>
-          <dialog
-            className="toy"
-            ref={toy}
-            aria-label="Interactive robot"
-            onClose={() => setDemo(false)}
-          >
-            <button
-              className="close"
-              aria-label="Close"
-              onClick={() => toy.current.close()}
-            >
-              <X />
-            </button>
-            {demo && <Robot clock={clock} />}
-          </dialog>
           <h3 id="skills">Skills & tools</h3>
           {skills.map(([title, tools]) => (
             <div key={title}>
@@ -564,15 +532,7 @@ export default function App() {
               <span />
               Scroll to explore
             </a>
-            <div className="scenes">
-              <span>
-                01 <em>/ 07</em>
-              </span>{" "}
-              In orbit
-              <a href="#projects" aria-label="Next scene, satellite">
-                <ArrowRight />
-              </a>
-            </div>
+            <FlightMap />
           </div>
         </section>
         <Work talk={talk} paused={paused} />

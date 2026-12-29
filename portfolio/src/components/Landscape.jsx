@@ -1,18 +1,21 @@
 ﻿import { useEffect, useRef } from "react";
-import { journey, positionAt, stops } from "../sequence";
-
-const frames = ["orbit", "satellite", "earth", "descent", "avenue", "workspace", "jakarta"];
+import { journey, positionAt, stops, frames, passage } from "../sequence";
 
 export default function Landscape({ paused }) {
   const sky = useRef(null);
   useEffect(() => {
     const root = sky.current;
     const views = [...root.querySelectorAll("img")];
+    const rim = root.querySelector(".gate-rim");
+    const ready = (image) => image?.complete && image.naturalWidth > 0;
     let fallback = 0;
     const chapter = stops.map((id) => document.getElementById(id));
     const { view, timeline } = journey();
     let scene,
+      portal,
       frame,
+      width,
+      height,
       alive = true,
       offsets = [],
       time = 0,
@@ -32,7 +35,7 @@ export default function Landscape({ paused }) {
       last = now;
       x += (px - x) * 0.065;
       y += (py - y) * 0.065;
-      scene?.render(view, time, x, y);
+      scene?.render(view, portal, time, x, y);
     }
     function scroll() {
       movingUntil = performance.now() + 140;
@@ -42,27 +45,39 @@ export default function Landscape({ paused }) {
       root.style.setProperty("--depth", paused ? 1 : view.zoom);
       root.style.setProperty("--shade", view.shade);
       const base = Math.floor(view.travel);
-      // Hold each composition through the first third, then dissolve into the next.
-      const t = Math.max(0, (view.travel - base - 0.32) / 0.68);
-      const mix = t * t * (3 - 2 * t);
-      const ready = (image) => image?.complete && image.naturalWidth > 0;
+      const next = views[base + 1];
+      if (!views[base].hasAttribute("src")) views[base].src = "/" + frames[base] + ".webp";
+      if (next && progress > 0.015 && !next.hasAttribute("src"))
+        next.src = "/" + frames[base + 1] + ".webp";
+      const waiting = !ready(views[base]) && ready(views[fallback]);
+      portal = !paused && !waiting && ready(next)
+        ? passage(view.travel, width, height)
+        : null;
+      rim.hidden = Boolean(scene) || !portal?.radius;
+      if (!rim.hidden) {
+        rim.style.width = 2 * portal.radius + "px";
+        rim.style.transform = `translate(${portal.x - portal.radius}px, ${portal.y - portal.radius}px)`;
+      }
       if (ready(views[base])) fallback = base;
       views.forEach((image, index) => {
-        const distance = index - base;
-        if ((distance === 0 || (distance === 1 && progress > 0.05)) &&
-            !image.hasAttribute("src")) image.src = "/" + frames[index] + ".webp";
-        const waiting = !ready(views[base]) && ready(views[fallback]);
-        image.style.opacity = waiting
-          ? Number(index === fallback)
-          : distance === 0 ? 1 : distance === 1 && ready(image) ? mix : 0;
+        const reveal = image === next && portal?.radius > 0;
+        image.style.opacity = Number(reveal || index === (waiting ? fallback : base));
+        image.style.transform = reveal ? `translate3d(${portal.panX}px, ${portal.panY}px, 0)` : "";
+        image.style.clipPath = reveal
+          ? `circle(${portal.radius}px at ${portal.x - portal.panX}px ${portal.y - portal.panY}px)`
+          : "";
+        image.style.filter = reveal && portal.hero
+          ? `brightness(${1 + 0.68 * Math.sin(Math.PI * portal.t)})` : "";
       });
       document.documentElement.style.setProperty("--read", progress / 6);
       document
         .getElementById("home")
-        .style.setProperty("--exit", paused ? 0 : Math.min(1, progress * 1.35));
+        .style.setProperty("--exit", paused ? 0 : Math.min(1, progress * 2.4));
       if (paused) render(0);
     }
     function measure() {
+      width = root.clientWidth || window.innerWidth;
+      height = root.clientHeight || window.innerHeight;
       const end = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight,
@@ -91,7 +106,7 @@ export default function Landscape({ paused }) {
       cancelAnimationFrame(frame);
       if (!document.hidden && scene) render(performance.now());
     }
-    // Avoid drawing two WebGL scenes while the playground covers the landscape.
+    // Suspend the flight while a dialog covers the scene.
     const modals = new MutationObserver(resume);
     document
       .querySelectorAll("dialog")
@@ -107,11 +122,12 @@ export default function Landscape({ paused }) {
     if (!paused) window.addEventListener("pointermove", pointer);
     document.addEventListener("visibilitychange", resume);
     const canvas = root.querySelector("canvas");
-    if (canvas.getContext("webgl2", { alpha: true, antialias: true })) {
+    if (!paused && canvas.getContext("webgl2", { alpha: true, antialias: true })) {
       import("../landscape")
         .then(({ createLandscape }) => {
           if (!alive) return;
           scene = createLandscape(canvas);
+          rim.hidden = true;
           resume();
         })
         .catch(() => {
@@ -140,6 +156,7 @@ export default function Landscape({ paused }) {
     >
       <img className="poster" fetchPriority="high" src="/orbit.webp" alt="" />
       {frames.slice(1).map((name) => <img className={name} key={name} alt="" />)}
+      <span className="gate-rim" hidden />
       <canvas />
     </figure>
   );

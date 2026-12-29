@@ -1,5 +1,7 @@
 import { createTimeline } from "animejs";
 
+export const frames = ["orbit", "satellite", "earth", "descent", "avenue", "workspace", "jakarta"];
+
 // Map the measured chapter positions to a reversible seven-stop camera track.
 // Measurements are refreshed when projects or disclosures change the page height.
 export const stops = [
@@ -24,6 +26,28 @@ export function positionAt(y, offsets) {
       );
   }
   return offsets.length - 1;
+}
+
+// Project a portal from a point in the departing scene to a full-screen opening.
+// Both the CSS window and WebGL camera use CSS pixels, independent of device DPR.
+export function passage(travel, width, height) {
+  const index = Math.floor(travel);
+  const offset = travel - index;
+  const hero = index === 0;
+  const start = hero ? 0.045 : 0.36;
+  const t = Math.max(0, Math.min(1, (offset - start) / (0.94 - start)));
+  const aim = Math.min(1, t * 1.5);
+  const drift = 1 - aim * aim * (3 - 2 * aim);
+  const side = index % 2 === 0 ? 1 : -1;
+  const x = width * (0.5 + side * (width < 760 ? 0.115 : 0.24) * drift);
+  const y = height * (0.5 + (hero ? -0.19 : 0.09) * drift);
+  const edge = Math.hypot(width, height) * 0.5;
+  const radius = edge * (0.29 * t + 0.9 * t ** 4);
+  // Keep the satellite in the visor until the frame is wide enough to
+  // see its orbit. Clamp the pan so the aperture never sees outside the image.
+  const panX = hero ? Math.max(0, Math.min(x - width * 0.23, x - radius)) : 0;
+  const panY = hero ? Math.min(0, Math.max(y - height * 0.63, y + radius - height)) : 0;
+  return { x, y, radius, t, side, hero, panX, panY };
 }
 export function journey() {
   const view = { zoom: 1, shade: 0, travel: 0 };

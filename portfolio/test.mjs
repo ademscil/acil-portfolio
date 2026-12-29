@@ -89,7 +89,8 @@ test("production portfolio with WebGL disabled", async () => {
     await import("./dist" + find("script[type=module]").getAttribute("src"));
     await wait();
     assert.ok(find("img.poster"));
-    assert.ok(find('#about a[href="/vanta/"]'));
+    assert.equal(all(".bio-actions > *").length, 1);
+    assert.ok(find(".bio-actions .resume"));
     assert.equal(all("main section.chapter").length, 5);
     assert.equal(all("#questions details").length, 6);
     assert.equal(find("figure img").getAttribute("src"), "/orbit.webp");
@@ -119,8 +120,8 @@ test("production portfolio with WebGL disabled", async () => {
     window.scrollY = 0;
     window.dispatchEvent(new window.Event("scroll"));
     assert.equal(find(".landscape img:last-of-type").style.opacity, "0");
-    await click(".demo-link");
-    assert.ok(find("dialog[open] .stage img"));
+    await click(".map-trigger");
+    assert.equal(all("dialog[open] .destinations a").length, 7);
     await click("dialog[open] .close");
     await click(".actions button");
     assert.ok(find("dialog[open] form"));
@@ -193,6 +194,24 @@ test("production portfolio with WebGL disabled", async () => {
     assert.ok(find(".toast"));
   } finally {
     window.close();
+  }
+});
+
+test("every portal expands to cover the viewport without exposing image edges", async () => {
+  const { passage, frames, stops } = await import("./src/sequence.js");
+  assert.equal(frames.length, stops.length);
+  for (const [w, h] of [[390, 820], [1366, 820], [2560, 1080]]) {
+    for (let i = 0; i < frames.length - 1; i++) {
+      let previous = 0;
+      for (let step = 0; step < 100; step++) {
+        const { x, y, radius, panX, panY } = passage(i + step / 100, w, h);
+        assert.ok(radius >= previous);
+        assert.ok(panX <= Math.max(0, x - radius));
+        assert.ok(panY >= Math.min(0, y + radius - h));
+        previous = radius;
+      }
+      assert.ok(previous >= Math.hypot(w, h) / 2);
+    }
   }
 });
 

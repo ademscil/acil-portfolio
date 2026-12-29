@@ -120,7 +120,6 @@ nav,
 .scroll-hint,
 .text-link,
 .kicker,
-.demo-link,
 .bio-actions {
   display: flex;
   align-items: center;
@@ -276,6 +275,20 @@ figcaption button {
 .landscape img:not(:first-child) {
   opacity: 0;
 }
+.landscape.paused canvas { display: none; }
+.gate-rim {
+  position: absolute;
+  inset: 0 auto auto 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #ffe0b5;
+  box-shadow: 0 0 15px #ffa063, inset 0 0 22px #369bff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landscape:not(.paused) ~ main #home {
+    margin-bottom: 78svh;
+  }
+}
 .landscape:after {
   content: "";
   background:
@@ -385,8 +398,7 @@ h2 i {
   gap: 31px;
   margin-top: 33px;
 }
-.text-link,
-.demo-link {
+.text-link {
   gap: 10px;
   font-size: 15px;
   padding: 14px 0;

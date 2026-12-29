@@ -1,0 +1,82 @@
+.map-trigger, .flight h2, .destinations a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.map-trigger, .flight h2, .destination-name span, .destinations span {
+  font: 12px/1.4 Consolas, monospace;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.map-trigger {
+  padding: 8px 15px 8px 9px;
+  border: 1px solid #ffffff52;
+  border-radius: 40px;
+  background: #070f1cb3;
+}
+.map-trigger svg {
+  color: var(--warm);
+  width: 28px;
+  height: 28px;
+}
+.map-trigger:hover svg { rotate: 45deg; }
+dialog.flight {
+  width: min(1040px, 92vw);
+  background: #040913;
+  isolation: isolate;
+  overflow-x: hidden;
+  padding: clamp(22px, 5vw, 64px);
+}
+.flight img, .flight::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+  object-position: 75% center;
+  opacity: 0;
+}
+.flight img:nth-of-type(2), .flight img:nth-of-type(5), .flight img:nth-of-type(6) {
+  transform: scaleX(-1);
+  object-position: 22% center;
+}
+.flight img.visible { opacity: 1; }
+.flight::before {
+  content: "";
+  z-index: -1;
+  opacity: 1;
+  background: linear-gradient(90deg,#030813 0%,#030813d9 34%, transparent 80%),linear-gradient(0deg,#030813cc, transparent 40%);
+}
+.flight h2 {
+  margin: 0 0 32px;
+  color: var(--warm);
+}
+.destinations { width: min(100%, 340px); }
+.destinations a {
+  position: relative;
+  padding: 13px 0;
+  font-size: clamp(19px, 2.25vw, 28px);
+  letter-spacing: -.045em;
+  border-bottom: 1px solid #ffffff2e;
+}
+.destinations a[data-current="true"], .destinations span { color: var(--warm); }
+.destinations svg { margin-left: auto; opacity: 0; }
+.destinations a[data-current="true"] svg { opacity: 1; }
+.destination-name {
+  position: absolute;
+  right: 6%;
+  bottom: 9%;
+  text-align: right;
+  font: italic 48px Instrument, serif;
+}
+.destination-name span { display: block; color: var(--warm); }
+@media (max-width: 780px) {
+  .destination-name { display: none; }
+  .flight::before { background: linear-gradient(90deg,#030813f7,#03081388); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.landscape:not(.paused)) :is(.map-trigger svg, .flight img, .destinations svg) {
+    transition: opacity .42s, rotate .55s var(--ease);
+  }
+}
